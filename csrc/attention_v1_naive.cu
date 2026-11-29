@@ -35,11 +35,7 @@ __global__ void attention_v1_scores_kernel(
     // 直接从全局内存读 Q、K 做点积，不做任何复用
     const scalar_t* query_row = query + head_offset + static_cast<int64_t>(query_index) * HEAD_DIM;
     const scalar_t* key_row = key + head_offset + static_cast<int64_t>(key_index) * HEAD_DIM;
-    float dot_product = 0.0f;
-    for (int d = 0; d < HEAD_DIM; ++d) {
-        dot_product += load_as_float(query_row[d]) * load_as_float(key_row[d]);
-    }
-    scores[score_offset] = dot_product * scale;
+    scores[score_offset] = attention_dot_product(query_row, key_row) * scale;
 }
 
 // softmax kernel：每个 block 负责一行，用 shared memory 做 block 内归约

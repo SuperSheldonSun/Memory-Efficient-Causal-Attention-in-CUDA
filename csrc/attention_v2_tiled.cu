@@ -65,11 +65,7 @@ __global__ void attention_v2_scores_kernel(
         int local_query = threadIdx.y + row_step * 8;
         int global_query = query_tile_start + local_query;
 
-        float dot_product = 0.0f;
-#pragma unroll 16
-        for (int d = 0; d < HEAD_DIM; ++d) {
-            dot_product += query_tile[local_query][d] * key_tile[local_key][d];
-        }
+        const float dot_product = attention_dot_product(query_tile[local_query], key_tile[local_key]);
 
         if (global_query < sequence_length && global_key < sequence_length && global_key <= global_query) {
             int64_t score_offset = (static_cast<int64_t>(head) * sequence_length + global_query) * sequence_length + global_key;

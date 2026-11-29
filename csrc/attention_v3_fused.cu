@@ -117,12 +117,7 @@ __global__ void __launch_bounds__(V3_THREADS) attention_v3_fused_kernel(
             }
             float score = -INFINITY;
             if (lane_is_visible) {
-                float dot_product = 0.0f;
-#pragma unroll 16
-                for (int d = 0; d < HEAD_DIM; ++d) {
-                    dot_product += query_tile[local_row][d] * key_tile[lane][d];
-                }
-                score = dot_product * scale;
+                score = attention_dot_product(query_tile[local_row], key_tile[lane]) * scale;
             }
 
             // online softmax 更新：32 个 lane 全部参与满掩码归约

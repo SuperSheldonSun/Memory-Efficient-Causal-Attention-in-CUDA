@@ -35,6 +35,11 @@ def percentile(sorted_values, fraction):
 
 def time_cuda(run, warmup, iterations, flush_l2):
     """预先创建 iterations 对独立 event，循环内不同步，结束后统一读取。返回 (median, p10, p90) 毫秒。"""
+    # 先把缓存里空闲的大块还给驱动，再分配冲刷 buffer。
+    # 否则 128 MB 的冲刷 buffer 会从上一次前向留下的 8 GiB 空闲块里切出来，
+    # 那一块就只剩 7.9 GiB，下一次前向要 8 GiB 时只能重新申请，于是在明明放得下的情况下 OOM
+    torch.cuda.synchronize()
+    torch.cuda.empty_cache()
     flush_buffer = None
     if flush_l2:
         flush_buffer = torch.empty(L2_FLUSH_BYTES // 4, dtype=torch.float32, device="cuda")

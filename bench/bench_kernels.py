@@ -119,6 +119,8 @@ def main():
     parser.add_argument("--heads", type=int, default=16)
     parser.add_argument("--length", type=int, default=4096)
     parser.add_argument("--dtype", default="fp32", help="--single 模式使用的 dtype")
+    parser.add_argument("--memory-only", action="store_true",
+                        help="配合 --single：在一个干净的进程里只跑 1 次前向，测峰值额外显存，结果追加到 --output")
     arguments = parser.parse_args()
     use_nvtx = arguments.nvtx or arguments.quick
 
@@ -130,6 +132,33 @@ def main():
         if runner is None:
             raise SystemExit(f"{arguments.single} is not available for {arguments.dtype}")
         torch.cuda.synchronize()
+
+        # --memory-only：新进程里只有 Q、K、V，直接测 1 次前向能不能放下、需要多少显存
+        if arguments.memory_only:
+            free_bytes, total_bytes = torch.cuda.mem_get_info()
+            free_mib_before = free_bytes / (1024 * 1024)
+            total_mib = total_bytes / (1024 * 1024)
+            table_mib = 2 * arguments.batch * arguments.heads * arguments.length * arguments.length * 4 / (1024 * 1024)
+            memory_row = {
+                "version": arguments.single, "dtype": arguments.dtype,
+                "B": arguments.batch, "H": arguments.heads, "N": arguments.length,
+                "total_mib": f"{total_mib:.0f}", "free_mib_before": f"{free_mib_before:.0f}",
+                "two_fp32_tables_mib": f"{table_mib:.0f}", "extra_mib": "", "status": "ok", "error": "",
+            }
+            try:
+                extra_mib = timing.measure_extra_mib(runner)
+                memory_row["extra_mib"] = f"{extra_mib:.2f}"
+            except (torch.cuda.OutOfMemoryError, RuntimeError) as error:
+                if not timing.is_out_of_memory(error):
+                    raise
+                memory_row["status"] = "oom"
+                memory_row["error"] = str(error).strip().splitlines()[0][:200]
+            memory_columns = ["version", "dtype", "B", "H", "N", "total_mib", "free_mib_before",
+                              "two_fp32_tables_mib", "extra_mib", "status", "error"]
+            timing.append_rows(arguments.output, [memory_row], columns=memory_columns)
+            print(memory_row, flush=True)
+            return
+
         if arguments.profile:
             output = runner()
             torch.cuda.synchronize()
@@ -155,31 +184,29 @@ def main():
     for dtype_name in dtype_names:
         dtype = DTYPE_BY_NAME[dtype_name]
         for batch_size, num_heads in shapes:
-            oom_methods = set()
             for sequence_length in sequence_lengths:
                 query, key, value = make_inputs(batch_size, num_heads, sequence_length, dtype)
                 for method in COMPARED_METHODS:
                     base_row = base_row_for(method, dtype_name, batch_size, num_heads, sequence_length)
 
-                    # 不支持的组合标 n/a；在更小 N 已经 OOM 的方法直接记 oom
+                    # 不支持的组合标 n/a；其余每个配置都真的跑一次（不再因为更小 N 已经 OOM 就直接跳过）
                     runner = make_runner(method, query, key, value, use_nvtx)
                     if runner is None:
                         flush_row = dict(base_row, status="n/a")
                         noflush_row = dict(base_row, status="n/a")
-                    elif method in oom_methods:
-                        flush_row = dict(base_row, status="oom")
-                        noflush_row = dict(base_row, status="oom")
                     else:
                         flush_row, noflush_row = timing.benchmark_row(
                             runner, base_row, batch_size, num_heads, sequence_length, schedule=schedule)
+
+                    # 每个方法跑完都清掉它的闭包和缓存，下一个方法从干净的显存状态开始
                     runner = None
-                    if flush_row["status"] == "oom":
-                        oom_methods.add(method)
+                    timing.release_after_oom()
 
                     timing.append_rows(arguments.output, [flush_row])
                     timing.append_rows(timing.noflush_path(arguments.output), [noflush_row])
                     print(f"{dtype_name} B={batch_size} H={num_heads} N={sequence_length:>5} {method:<15} "
-                          f"{flush_row['status']:<4} median={flush_row.get('median_ms', '')} ms extra={flush_row.get('extra_mib', '')} MiB",
+                          f"{flush_row['status']:<4} median={flush_row.get('median_ms', '')} ms extra={flush_row.get('extra_mib', '')} MiB "
+                          f"free_before={flush_row.get('free_mib_before', '')} MiB {flush_row.get('oom_stage', '')}",
                           flush=True)
                 del query, key, value
                 timing.release_after_oom()

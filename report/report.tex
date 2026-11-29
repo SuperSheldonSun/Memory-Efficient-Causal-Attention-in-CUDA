@@ -1,0 +1,477 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\newcommand{\Nsq}{N\!\times\!N}
+
+\begin{document}
+
+\title{Memory-Efficient Causal Attention in CUDA:\\
+From Naive Kernels to a Fused Online-Softmax Kernel on an NVIDIA L4}
+
+\author{\IEEEauthorblockN{Yibo Sun (ys4140)}
+\IEEEauthorblockA{EECS E4750 Heterogeneous Computing, Fall 2026, Project BBBB\\
+Department of Electrical Engineering, Columbia University\\
+New York, NY, USA}}
+
+\maketitle
+
+\begin{abstract}
+Causal self-attention is the core operation of decoder-only language models, and a straightforward GPU implementation materializes two $\Nsq$ tables (scores and probabilities) per head. For long prompts these tables dominate memory and bandwidth. We implement the forward pass of causal attention ($D=64$, FP32 and FP16) in three CUDA versions on an NVIDIA L4: a naive three-kernel version (V1), a tiled three-kernel version that reuses data in shared memory (V2), and a fused kernel based on online softmax that never writes the $\Nsq$ tables (V3). We sweep 12 V3 configurations (query tile $\in\{8,16,32\}$, key tile $\in\{16,32\}$, output accumulator in shared memory or registers) and three ablations (shared-memory padding, a mask-free fast path and reverse block scheduling), compare against a single-threaded C++ baseline and PyTorch, profile everything with Nsight Systems and Nsight Compute, and integrate the kernels into Pythia-70m/410m. At $B{=}4,H{=}16,N{=}4096$ (FP32), V3 is $4.2\times$ faster than V1 and $1.44\times$ faster than V2 while using 64\,MiB instead of 8256\,MiB of extra memory; the best tile configuration reaches 62.6\,ms. V3 is the only one of our kernels that still runs at $N\ge 8192$ with $B{=}4,H{=}16$. Compared with the single-threaded CPU code, V3 is about $650\times$ faster at $N{=}1024$. Inside Pythia the FP32 perplexity differs from an FP32 reference by at most $3\times10^{-5}$ (relative). Without tensor cores V3 remains $4$--$23\times$ slower than PyTorch's FlashAttention and memory-efficient backends, and we analyse why.
+\end{abstract}
+
+\begin{IEEEkeywords}
+CUDA, attention, online softmax, tiling, shared memory, FlashAttention, Nsight
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+Transformer language models~\cite{vaswani2017} spend a large and growing share of their prefill time in self-attention. For a single head with sequence length $N$ and head dimension $D$,
+\begin{equation}
+O=\operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{D}}+M\right)V,\qquad
+M_{ij}=\begin{cases}0 & j\le i\\ -\infty & j>i\end{cases}
+\label{eq:attn}
+\end{equation}
+where $Q,K,V,O\in\mathbb{R}^{N\times D}$ and $M$ is the causal mask. Implemented literally, (\ref{eq:attn}) produces an $\Nsq$ score matrix $S$ and an $\Nsq$ probability matrix $P$. With $B$ sequences and $H$ heads, two FP32 tables need $2\cdot B\cdot H\cdot N^2\cdot 4$ bytes: 8\,GiB at $B{=}4,H{=}16,N{=}4096$ and 32\,GiB at $N{=}8192$, which is more than the 24\,GB of an NVIDIA L4. The arithmetic is only $O(N^2D)$, so the time is dominated by moving these tables through DRAM.
+
+The goal of this project is to show, with our own kernels, how far one can get by (i) tiling the naive algorithm and (ii) fusing it with an online softmax so that the $\Nsq$ tables never exist. The project requirement asks for at least three sets of kernels, a study of at least six shared/private memory configurations and of tiling with different sizes and boundary conditions, a meaningful serial baseline, and profiling with Nsight Systems and Nsight Compute. Our contributions are:
+\begin{itemize}
+\item Three CUDA implementations (V1 naive, V2 tiled, V3 fused) plus a single-threaded C++ reference, for FP32 and FP16 inputs, all passing 624 correctness tests.
+\item A sweep of 12 V3 configurations (tile sizes and the location of the output accumulator) and 3 ablations, with occupancy, register and bank-conflict data from Nsight Compute.
+\item Kernel-level and end-to-end (Pythia-70m and Pythia-410m) evaluation of accuracy, latency and peak memory.
+\end{itemize}
+
+%======================================================================
+\section{Related Work}
+\textbf{Attention and its memory cost.} The Transformer~\cite{vaswani2017} uses scaled dot-product attention as in (\ref{eq:attn}). The standard implementation in deep-learning frameworks is two batched GEMMs with a softmax in between, which stores $S$ and $P$. Many approximate methods reduce the $O(N^2)$ cost (sparse~\cite{child2019} or low-rank attention), but they change the result; we only consider exact attention.
+
+\textbf{Online softmax.} Milakov and Gimelshein~\cite{milakov2018} showed that the softmax normaliser can be computed in a single pass by keeping a running maximum $m$ and a running sum $\ell$ and rescaling $\ell$ whenever $m$ grows. Rabe and Staats~\cite{rabe2021} applied the same idea to attention and showed that exact self-attention needs only $O(\sqrt{N})$ or $O(1)$ extra memory per query when the keys are processed in chunks.
+
+\textbf{FlashAttention.} Dao~\emph{et al.}~\cite{dao2022} combined online softmax with tiling so that blocks of $Q$, $K$ and $V$ are loaded into on-chip SRAM, and the output is accumulated there; $S$ and $P$ are never written to high-bandwidth memory. They report 2--4$\times$ speed-ups over the PyTorch baseline on A100 and memory that is linear in $N$. FlashAttention-2~\cite{dao2023} reorganises the work so that each thread block owns a query tile (as our V3 does), reduces non-matmul FLOPs and parallelises across the sequence, reaching 50--73\% of the A100 peak. FlashAttention-3~\cite{shah2024} adds Hopper-specific asynchrony and FP8. The xFormers memory-efficient kernel~\cite{xformers2022} (used by PyTorch's \texttt{EFFICIENT\_ATTENTION} backend) follows a similar design built on CUTLASS. All these kernels use tensor cores; ours deliberately use plain SIMT FP32 arithmetic so that the effect of the memory hierarchy can be studied in isolation.
+
+\textbf{GPU programming.} The tiling, coalescing and bank-conflict techniques used here are standard~\cite{kirk2022,cudaguide}. Pythia~\cite{biderman2023} is a family of open GPT-NeoX models that we use for end-to-end validation because its head dimension is 64 for every model size.
+
+%======================================================================
+\section{Problem Description}
+We implement the forward pass of (\ref{eq:attn}) with the following fixed scope: tensors of shape $[B,H,N,64]$, contiguous; scale $1/\sqrt{64}=0.125$; FP32 input/output, or FP16 input/output with FP32 accumulation; no dropout, padding mask, KV cache or backward pass. The output must match PyTorch's \texttt{scaled\_dot\_product\_attention} with \texttt{is\_causal=True}. The questions we answer are:
+\begin{enumerate}
+\item How much memory and time do the $\Nsq$ tables cost, and how much does removing them save?
+\item For a fused kernel, how do the query/key tile sizes and the placement of the running output (shared memory vs.\ registers) affect performance and occupancy?
+\item What do padding, a mask-free fast path and the block schedule contribute?
+\item Is the result accurate enough to replace attention in a real model?
+\end{enumerate}
+
+\textbf{Hardware and software.} One NVIDIA L4 (Ada Lovelace, sm\_89, 58 SMs, 24\,GB GDDR6, about 300\,GB/s, 48\,MB L2, up to 100\,KB shared memory per SM, about 30\,TFLOP/s FP32) on a Google Cloud \texttt{g2-standard-4} VM; driver 560.35.03, CUDA 12.6, PyTorch 2.8.0, Transformers 4.51.3. Kernels are compiled through \texttt{torch.utils.cpp\_extension} with \texttt{-O3 -arch=sm\_89}; the CPU baseline is compiled with \texttt{-O3}.
+
+%======================================================================
+\section{Implementation}
+All CUDA kernels treat the $B\cdot H$ heads as independent problems; the head index is the last grid dimension. Row $i$ is a query position and column $j$ a key position; $(i,j)$ is visible iff $j\le i$. Fig.~\ref{fig:block} compares the data flow of the three versions.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  hbm/.style={draw, fill=red!12, minimum width=1.55cm, minimum height=0.6cm, align=center},
+  inp/.style={draw, fill=gray!15, minimum width=1.1cm, minimum height=0.6cm, align=center},
+  ker/.style={draw, rounded corners, fill=blue!10, minimum width=2.2cm, minimum height=0.75cm, align=center},
+  fused/.style={draw, rounded corners, fill=violet!12, minimum width=6.6cm, minimum height=1.7cm, align=center},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\footnotesize\bfseries}
+]
+% V1 / V2 row
+\node[lab, anchor=west] at (-0.6,1.1) {V1 naive / V2 tiled: three kernels, two $N\times N$ FP32 tables in DRAM};
+\node[inp] (qk) at (0,0) {$Q,K$};
+\node[ker, right=0.45cm of qk] (sc) {scores kernel\\{\scriptsize V1: 1 thread/$(i,j)$}\\[-1pt]{\scriptsize V2: 32$\times$32 smem tiles}};
+\node[hbm, right=0.45cm of sc] (S) {$S$ $[N\times N]$\\ HBM};
+\node[ker, right=0.45cm of S] (sm) {softmax kernel\\{\scriptsize V1: block/row}\\[-1pt]{\scriptsize V2: warp/row, shuffles}};
+\node[hbm, right=0.45cm of sm] (P) {$P$ $[N\times N]$\\ HBM};
+\node[ker, right=0.45cm of P] (ou) {output kernel\\{\scriptsize V1: 1 thread/$(i,d)$}\\[-1pt]{\scriptsize V2: $P$,$V$ smem tiles}};
+\node[inp, right=0.45cm of ou] (o1) {$O$};
+\node[inp, above=0.25cm of ou] (v1) {$V$};
+\draw[arr] (qk) -- (sc); \draw[arr] (sc) -- (S); \draw[arr] (S) -- (sm);
+\draw[arr] (sm) -- (P); \draw[arr] (P) -- (ou); \draw[arr] (ou) -- (o1); \draw[arr] (v1) -- (ou);
+% V3 row
+\node[lab, anchor=west] at (-0.6,-1.45) {V3 fused: one kernel, nothing of size $N\times N$ leaves the SM};
+\node[inp] (qkv) at (0,-2.8) {$Q,K,V$};
+\node[fused, right=0.45cm of qkv] (fz) {};
+\node[anchor=north west, align=left, font=\scriptsize] at (fz.north west) {thread block $=$ one $B_q$-row query tile, 128 threads};
+\node[draw, fill=green!12, minimum width=1.2cm, minimum height=0.5cm, font=\scriptsize] (qs) at ($(fz.west)+(1.0,-0.15)$) {Q tile (smem)};
+\node[draw, fill=green!12, minimum width=1.4cm, minimum height=0.5cm, font=\scriptsize, right=0.2cm of qs] (kvs) {K, V tiles (smem)};
+\node[draw, fill=yellow!20, minimum width=1.9cm, minimum height=0.5cm, font=\scriptsize, right=0.2cm of kvs, align=center] (us) {$m,\ell$ (regs), $U$\\(smem or regs)};
+\draw[arr] (qkv) -- (fz);
+\node[inp, right=0.45cm of fz] (o3) {$O$};
+\draw[arr] (fz) -- (o3);
+\node[align=left, font=\scriptsize, right=0.5cm of o3] {loop over key tiles $0..\lfloor i_{\max}/B_k\rfloor$:\\
+load $K_t,V_t$ $\rightarrow$ scores (warp/row) $\rightarrow$\\ online softmax $\rightarrow$ $U \leftarrow \alpha U + pV_t$;\\
+finally $O = U/\ell$};
+\end{tikzpicture}
+\caption{Block diagram of the three CUDA implementations. Red boxes are $\Nsq$ FP32 tables in device memory (DRAM); green boxes are shared memory; yellow are per-row softmax state. V1 and V2 differ only in how each kernel reuses data, not in what goes to DRAM.}
+\label{fig:block}
+\end{figure*}
+
+\subsection{CPU reference}
+A single-threaded C++ function loops over heads and query rows; for each row it computes the $i{+}1$ visible scores, their maximum, the sum of exponentials and the weighted sum of $V$, all in \texttt{double}. It serves as both the serial timing baseline and a correctness reference.
+
+\subsection{V1: naive, three kernels}
+The C++ wrapper allocates FP32 tables \texttt{scores} and \texttt{probs} of shape $[B,H,N,N]$ with \texttt{torch::empty}, so that PyTorch's allocator accounts for them.
+\begin{enumerate}
+\item \emph{Scores}: grid $(\lceil N/16\rceil,\lceil N/16\rceil,BH)$, block $16\times16$, one thread per $(i,j)$, with \texttt{threadIdx.x} mapped to $j$ so that writes are coalesced. It reads $Q$ and $K$ directly from global memory and writes $-\infty$ above the diagonal.
+\item \emph{Softmax}: one 256-thread block per row with a shared-memory tree reduction for the maximum and for the sum.
+\item \emph{Output}: one thread per $(i,d)$; a warp covers 32 consecutive $d$ of one row, so $P_{ij}$ is a broadcast and $V_{jd}$ and $O_{id}$ are coalesced.
+\end{enumerate}
+
+\subsection{V2: tiled, three kernels}
+V2 keeps both tables but makes every stage reuse data on chip and skip the upper triangle.
+\begin{enumerate}
+\item \emph{Scores}: $32\times32$ output tile per block of $32\times8$ threads (4 rows per thread). $Q[32][64]$ and $K[32][65]$ are staged in shared memory; the extra column makes the stride 65 words, so the 32 lanes of a warp that read $K[\text{lane}][d]$ hit 32 different banks. Tiles entirely above the diagonal return immediately.
+\item \emph{Softmax}: one warp per row with \texttt{\_\_shfl\_xor\_sync} reductions; only $j\le i$ is touched.
+\item \emph{Output}: a $32\times8$ block computes 32 rows $\times$ 64 dims by streaming $32\times32$ tiles of $P$ and $32\times64$ tiles of $V$ through shared memory, stopping at the diagonal.
+\end{enumerate}
+\textbf{Boundary conditions.} The upper triangle of $S$ and $P$ is left uninitialised. When the output kernel loads a diagonal tile it must therefore \emph{select} 0 for $j>i$ or out-of-range indices instead of multiplying by 0, because the garbage may be NaN and $\text{NaN}\cdot 0=\text{NaN}$. Out-of-range rows of $Q$, $K$, $V$ are zero-filled when $N$ is not a multiple of 32 and are never written back.
+
+\subsection{V3: fused kernel with online softmax}
+V3 is one C++ template kernel. Its compile-time parameters are the data type, the query tile size $B_q$, the key tile size $B_k$, where $U$ is stored, and the three ablation switches (key padding, fast path, reverse schedule). The grid is $(\lceil N/B_q\rceil, BH)$ and each block has 128 threads (4 warps). Each block owns one query tile; warp $w$ handles rows $w, w{+}4, \dots$, so a warp processes one row at a time with its 32 lanes. Fig.~\ref{fig:flow} shows the control flow.
+
+For each visible key tile and each row, lane $\lambda<B_k$ computes one score $s_j$ ($j$ = tile start $+\lambda$) as a 64-term dot product between the row of the $Q$ tile (broadcast) and row $\lambda$ of the padded $K$ tile. Then, with all 32 lanes participating in full-mask shuffles,
+\begin{align}
+m' &= \max(m, \max_j s_j), \qquad \alpha = e^{m-m'},\\
+p_j &= e^{s_j-m'}, \qquad \ell' = \alpha\,\ell + \textstyle\sum_j p_j,\\
+U_d &\leftarrow \alpha\,U_d + \textstyle\sum_j p_j V_{jd},\quad d\in\{\lambda,\lambda{+}32\}.
+\end{align}
+After the last tile, $O_{id}=U_d/\ell$. The explicit $\alpha=0$ case avoids $e^{-\infty-(-\infty)}=\text{NaN}$ on the first tile. For $B_k=16$, lanes 16--31 produce $s=-\infty$ and $p=0$ but still join the 32-lane reductions, because they own output dimensions 16--31 and 48--63 and need the same $m'$, $\alpha$, $\ell'$.
+
+\textbf{Memory placement (the swept variable).} $m$ and $\ell$ always live in registers (one copy per lane, identical within a warp). The output accumulator $U$ ($B_q\times64$ floats) is placed either in shared memory or in registers as \texttt{float U[B$_q$/4][2]} per lane; the register arrays are indexed only with compile-time constants under \texttt{\#pragma unroll}, and ptxas reports zero spill bytes for all 30 instances. In register mode the shared array is declared with size $[1][1]$ so it costs no space. Shared memory per block is $Q[B_q][64]$, $K[B_k][64{+}\text{pad}]$, $V[B_k][64]$, a $4\times B_k$ probability buffer, and optionally $U$: for $B_q{=}B_k{=}32$ this is 33{,}408\,B (shared $U$) or 25{,}216\,B (register $U$). We request the maximum carveout (100\,KB) with \texttt{cudaFuncSetAttribute}; Nsight Compute confirms a 102.4\,KB configuration.
+
+\textbf{Boundary conditions and causal tiling.} The loop stops at key tile $\lfloor i_{\max}/B_k\rfloor$, so roughly half of the $\Nsq$ work is skipped. Rows $i\ge N$ skip computation but still reach every \texttt{\_\_syncthreads()}; a row whose first key is beyond $i$ skips the tile. If the whole key tile is strictly below the diagonal ($k_0+B_k-1\le q_0$), the \emph{fast path} drops the $j\le i$ and $j<N$ checks. With \emph{reverse scheduling}, block $b$ processes query tile $\text{gridDim.x}-1-b$, so the longest tiles start first.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.32cm,
+  font=\scriptsize,
+  box/.style={draw, rounded corners, fill=blue!8, text width=5.1cm, align=center, minimum height=0.5cm},
+  dec/.style={draw, diamond, aspect=3.2, fill=orange!15, align=center, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}
+]
+\node[box] (a) {Map block to query tile $q_0$ (reverse order); load $Q$ tile to smem (FP16$\to$FP32, zero-fill tail); $m{=}-\infty$, $\ell{=}0$, $U{=}0$};
+\node[dec, below=of a] (b) {key tile $t \le \lfloor i_{\max}/B_k \rfloor$?};
+\node[box, below=of b] (c) {Load $K_t$ (padded) and $V_t$ to smem, coalesced; \texttt{\_\_syncthreads()}};
+\node[box, below=of c] (d) {Each warp, each of its rows $i$: lane $\lambda$ computes $s_{i,j}$ (fast path if tile fully visible, else mask $j>i$, $j\ge N$)};
+\node[box, below=of d] (e) {\texttt{warp\_max}, $\alpha$, $p$, \texttt{warp\_sum}; write $p$ to smem buffer; \texttt{\_\_syncwarp()}};
+\node[box, below=of e] (f) {$U \leftarrow \alpha U + p\,V_t$ (lane owns $d$ and $d{+}32$); update $m,\ell$};
+\node[box, below=of f] (g) {\texttt{\_\_syncthreads()}; $t \leftarrow t+1$};
+\node[box, below=1.0cm of g, fill=green!10] (h) {$O_i = U_i/\ell_i$, convert to FP16/FP32, coalesced store of valid rows};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- node[right]{yes} (c);
+\draw[arr] (c) -- (d); \draw[arr] (d) -- (e); \draw[arr] (e) -- (f); \draw[arr] (f) -- (g);
+\draw[arr] (g.west) -- ++(-0.35,0) |- (b.west);
+\draw[arr] (b.east) -- ++(0.45,0) node[above]{no} |- (h.east);
+\end{tikzpicture}
+\caption{Flowchart of one V3 thread block.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{FP16, Python interface and Pythia integration}
+All versions accept FP16; values are converted with \texttt{\_\_half2float} on load, all arithmetic and the $S/P$ tables are FP32, and results are rounded with \texttt{\_\_float2half\_rn}. No tensor cores are used. A pybind11 extension exposes one Python function, \texttt{causal\_attention}, which takes the version, tile sizes, $U$ storage and ablation switches, and dispatches to 15 V3 instances per dtype (12 sweep $+$ 3 ablations). For Pythia we register \texttt{custom\_causal\_v1/v2/v3} through the Transformers \texttt{AttentionInterface}. The wrapper checks that the scale is 0.125, that dropout is 0 and that the mask is a pure causal mask without padding, makes $Q,K,V$ contiguous, and returns $[B,N,H,64]$.
+
+\subsection{Measurement methodology}
+Latency is measured with one pair of CUDA events per iteration, a 128\,MB L2 flush before each iteration (outside the timed region), 50/20/5 warm-up and 200/50/20 timed iterations for $N\le2048$/$4096$/$\ge8192$, and we report the median. Extra memory is measured separately as \texttt{max\_memory\_allocated()} minus the memory held by $Q,K,V$ before the call, so it includes $O$ and all temporaries. Every OOM is retried after a full cleanup, and each large configuration was also re-run in a fresh process (\texttt{memory\_probe.csv}).
+
+%======================================================================
+\section{Results}
+
+\subsection{Accuracy}
+Correctness tests compare against a float64 PyTorch implementation: a hand-computed $N{=}4$ example, random shapes with $N\in\{1,\dots,1024\}$ including all non-multiples of the tile size around 16/32/64/128, all 15 V3 instances, exact causality (changing position $t$ leaves rows $<t$ bit-identical), extreme scores ($Q\times100$) and equal scores, SDPA agreement, the CPU code ($\le10^{-6}$) and invalid inputs. Tolerances are $10^{-4}$ (FP32) and $10^{-2}$ (FP16) absolute. All 624 tests pass.
+
+Table~\ref{tab:pythia_acc} reports the model-level results on a fixed $\approx$2000-token text. The reference is an FP32 eager implementation (Q, K, V up-cast to FP32), because Transformers' own eager path computes $QK^\top$ in FP16, overflows in some Pythia layers and returns a NaN perplexity. In FP32 all three versions match the reference to within $3\times10^{-5}$ relative perplexity with 100\% top-1 agreement. In FP16, Pythia-410m stays within 0.12\%. Pythia-70m differs by 0.3--1.1\%; the per-layer errors show that the difference is concentrated in layers 3--5, whose activations are very large in FP16 (layer error $>0.3$ even though layers 0--2 are $<4\times10^{-3}$). The three versions use different summation orders, yet all have errors of the same size, so we attribute this to the numerical sensitivity of Pythia-70m in FP16 rather than to the kernels.
+
+\begin{table}[t]
+\caption{Pythia accuracy vs.\ FP32 reference (relative perplexity difference / top-1 agreement)}
+\label{tab:pythia_acc}
+\centering
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llccc}
+\toprule
+Model & dtype & V1 & V2 & V3 \\
+\midrule
+70m  & FP32 & $2.8{\times}10^{-5}$ / 100\% & $1.1{\times}10^{-5}$ / 100\% & $8.4{\times}10^{-6}$ / 100\% \\
+70m  & FP16 & $3.0{\times}10^{-3}$ / 94.4\% & $6.2{\times}10^{-3}$ / 94.2\% & $1.07{\times}10^{-2}$ / 93.4\% \\
+410m & FP32 & $1.9{\times}10^{-6}$ / 100\% & $1.5{\times}10^{-6}$ / 100\% & $1.6{\times}10^{-6}$ / 100\% \\
+410m & FP16 & $6.7{\times}10^{-4}$ / 99.4\% & $1.2{\times}10^{-3}$ / 99.3\% & $3.6{\times}10^{-4}$ / 99.4\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Execution time}
+Table~\ref{tab:main} summarises the main configuration and Fig.~\ref{fig:latency} shows latency as a function of $N$. V2 is $2.9\times$ faster than V1 and V3 is $1.44\times$ faster than V2 (FP32), so V3 is $4.2\times$ faster than V1 and $2.9\times$ faster than the explicit PyTorch implementation. V3 sustains 2.07 TFLOP/s (FP32) and 2.20 TFLOP/s (FP16) at large $N$, counting $4BHDN(N{+}1)/2$ causal FLOPs. FP16 helps our kernels only slightly (input bytes halve but arithmetic stays FP32), whereas it helps PyTorch's explicit, FLASH and efficient paths a lot because they move to tensor cores.
+
+\begin{table}[t]
+\caption{Kernel latency and extra memory, $B{=}4$, $H{=}16$, $N{=}4096$ (median, L2 flushed)}
+\label{tab:main}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{FP32} & \multicolumn{2}{c}{FP16} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & ms & MiB & ms & MiB \\
+\midrule
+V1 naive          & 279.2 & 8256 & 276.6 & 8224 \\
+V2 tiled          &  95.6 & 8256 &  93.7 & 8224 \\
+V3 fused (32/32/smem) & 66.3 & 64 & 62.6 & 32 \\
+V3 best (32/32/reg)  & 62.6 & 64 & 59.9 & 32 \\
+\midrule
+PyTorch explicit  & 191.6 & 8256 &  92.3 & 4128 \\
+SDPA math         & 197.1 & 9344 & 225.3 & 9536 \\
+SDPA efficient    &  21.5 &   64 &   4.6 &   32 \\
+SDPA flash        &   n/a &  n/a &   2.7 &   33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig2_latency_vs_n_fp32.png}\\
+\includegraphics[width=0.78\textwidth]{fig2_latency_vs_n_fp16.png}
+\caption{Kernel latency vs.\ sequence length (log--log), FP32 (top) and FP16 (bottom); left: $B{=}1,H{=}8$, right: $B{=}4,H{=}16$. Missing points are OOM.}
+\label{fig:latency}
+\end{figure*}
+
+\textbf{Small $N$.} At $N\le512$ with $B{=}1,H{=}8$, V2 is slightly faster than V3 (e.g.\ 0.079 vs.\ 0.100\,ms at $N{=}256$). V3 then launches only $\lceil N/32\rceil\cdot BH = 64$ blocks for 58 SMs with at most 2 resident blocks each, so the GPU is underfilled, while V2's three kernels launch many more blocks and the tables fit in L2.
+
+\textbf{CPU baseline.} Table~\ref{tab:cpu} compares the $-O3$ single-threaded C++ code (about 2.5 GFLOP/s) with the GPU kernels. V3 is $646\times$ faster at $N{=}1024$, and the speed-up grows with $N$ because the GPU becomes better utilised.
+
+\begin{table}[t]
+\caption{Serial CPU vs.\ GPU, FP32, $B{=}1,H{=}8$ (ms; speed-up of V3 over CPU)}
+\label{tab:cpu}
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & CPU & V1 & V2 & V3 & CPU/V3 \\
+\midrule
+128  &   6.93 & 0.059 & 0.044 & 0.049 & 141$\times$ \\
+256  &  26.26 & 0.146 & 0.078 & 0.100 & 262$\times$ \\
+512  & 104.40 & 0.466 & 0.183 & 0.206 & 507$\times$ \\
+1024 & 423.19 & 1.808 & 0.679 & 0.655 & 646$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Memory}
+Fig.~\ref{fig:memory} shows extra memory vs.\ $N$. V1, V2 and the explicit/math baselines lie on the theoretical $2BHN^2\cdot4$ line (the dashed line); V3 and SDPA-efficient overlap (only the latter is visible) and need exactly the output tensor, $BHND\cdot\text{sizeof}(T)$: 64\,MiB in FP32 at $N{=}4096$, a $129\times$ reduction. With $B{=}1,H{=}8,N{=}16384$, V1 and V2 still run but need 16{,}416\,MiB; V3 needs 32\,MiB. With $B{=}4,H{=}16$ and $N\ge8192$ the tables alone need 32\,GiB, so V1, V2, explicit FP32 and SDPA-math fail with genuine OOM, which we confirmed in isolated processes; V3 runs up to $N{=}16384$ (1032\,ms FP32, 256\,MiB). An earlier run showed OOM at smaller sizes; this was a bug in our measurement, not a real limit: the 128\,MB buffer we use to flush the L2 cache was taken from an 8\,GiB block that PyTorch's allocator had kept from an earlier run, which split up the free memory. Calling \texttt{empty\_cache()} before allocating the flush buffer fixed it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig1_memory_vs_n_fp32.png}\\
+\includegraphics[width=0.78\textwidth]{fig1_memory_vs_n_fp16.png}
+\caption{Extra device memory vs.\ $N$, FP32 (top) and FP16 (bottom); left: $B{=}1,H{=}8$, right: $B{=}4,H{=}16$. The dashed line is two FP32 $\Nsq$ tables; $\times$ marks OOM. V3 coincides with SDPA-efficient.}
+\label{fig:memory}
+\end{figure*}
+
+\subsection{Tile size and shared vs.\ register storage}
+Fig.~\ref{fig:tiles} and Table~\ref{tab:tiles} show the 12-point sweep at $B{=}4,H{=}16,N{=}4096$. Three observations stand out.
+(1) The key tile matters most: $B_k{=}32$ is 28--38\% faster than $B_k{=}16$ for every $B_q$, because with $B_k{=}16$ half of the lanes are idle during the score computation and the per-row softmax overhead (two warp reductions, $\alpha$, the \texttt{\_\_syncwarp}) is amortised over half as many keys.
+(2) Larger query tiles help: $B_q{=}32$ is fastest, since each $K/V$ tile loaded from DRAM/L2 is reused by $4\times$ more rows than with $B_q{=}8$.
+(3) Keeping $U$ in registers is consistently 1--4\% faster than shared memory. It removes a shared-memory read-modify-write per row and key tile, and it lowers shared memory per block from 33.4\,KB to 25.2\,KB, which raises the shared-memory block limit from 2 to 3.
+
+Occupancy and speed are \emph{inversely} related here: the fastest configuration (32/32/register, 95 registers/thread) has 25\% achieved occupancy, whereas 8/16/register reaches 66.5\% occupancy but is 70\% slower. For this kernel, instruction efficiency per row matters more than latency hiding by more warps.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig3_tile_heatmap_fp32.png}
+\caption{V3 tile sweep (FP32, $B{=}4,H{=}16,N{=}4096$): latency, registers per thread and achieved occupancy for each $(B_q, B_k, U\text{ storage})$.}
+\label{fig:tiles}
+\end{figure*}
+
+\begin{table}[t]
+\caption{V3 sweep: latency (ms, FP32 / FP16) and Nsight Compute launch data}
+\label{tab:tiles}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrlrrrrrr}
+\toprule
+$B_q$ & $B_k$ & $U$ & FP32 & FP16 & reg & smem & lim & occ. \\
+ & & & ms & ms & /thr & KB & sm/reg & \% \\
+\midrule
+8 & 16 & smem & 107.3 & 104.9 & 56 & 12.6 & 7/9 & 58.2 \\
+8 & 16 & reg  & 106.1 & 101.9 & 56 & 10.6 & 8/9 & 66.5 \\
+8 & 32 & smem &  78.8 &  74.7 & 71 & 21.1 & 4/7 & 33.3 \\
+8 & 32 & reg  &  76.6 &  73.2 & 64 & 19.1 & 5/8 & 41.6 \\
+16 & 16 & smem &  98.9 &  95.0 & 64 & 16.7 & 5/8 & 41.5 \\
+16 & 16 & reg  &  96.5 &  92.6 & 71 & 12.6 & 7/7 & 58.0 \\
+16 & 32 & smem &  68.4 &  66.2 & 80 & 25.2 & 3/6 & 25.0 \\
+16 & 32 & reg  &  66.3 &  64.4 & 84 & 21.1 & 4/5 & 33.3 \\
+32 & 16 & smem &  92.7 &  89.8 & 78 & 24.9 & 3/6 & 24.9 \\
+32 & 16 & reg  &  91.7 &  88.0 & 81 & 16.7 & 5/5 & 41.3 \\
+32 & 32 & smem &  65.5 &  61.9 & 92 & 33.4 & 2/5 & 16.7 \\
+32 & 32 & reg  & \textbf{62.6} & \textbf{59.9} & 95 & 25.2 & 3/5 & 24.9 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize ``lim'' = blocks/SM allowed by shared memory / by registers; occ.\ = achieved warp occupancy. Shared-memory configuration: 102.4\,KB for all.}
+\end{table}
+
+\subsection{Ablations}
+Fig.~\ref{fig:ablation} shows the three ablations on the 32/32/shared configuration.
+\emph{Key padding} is by far the most important: without the extra column, the 32 lanes of a warp read $K[\lambda][d]$ with a stride of 64 words, so all hit the same bank. Nsight Compute reports $7.5\times10^{9}$ shared-load bank conflicts and $1.05\times10^{10}$ wavefronts without padding, against $1.7\times10^{5}$ conflicts and $3.0\times10^{9}$ wavefronts with padding, and the latency drops from 107.4 to 65.5\,ms (FP32).
+\emph{Fast path} and \emph{reverse scheduling} change latency by less than 0.5\%. The fast path only removes two integer comparisons from the score loop, and only a fraction of the tiles are on the diagonal. With 8192 blocks and only $\approx$116 resident at a time, the imbalance between long and short tiles averages out over many waves, so the block order hardly matters at this size.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig4_ablations_fp32.png}
+\caption{V3 ablations (FP32): shared-memory bank conflicts and wavefronts with/without key padding (log scale), and latency for key padding, fast path and reverse scheduling.}
+\label{fig:ablation}
+\end{figure*}
+
+\subsection{Profiling with Nsight Compute}
+We captured all V1/V2 kernels, the 12 V3 configurations and 3 ablations with \texttt{ncu --set full} at $B{=}4,H{=}16,N{=}4096$ for both dtypes (34 reports). Fig.~\ref{fig:ncu} and Table~\ref{tab:ncu} summarise the per-kernel data. Note that \texttt{ncu} locks clocks to base frequency and replays kernels, so its durations are about $2\times$ the benchmark numbers and should be compared only with each other.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig6_ncu_stages_fp32.png}
+\caption{Nsight Compute: kernel time and DRAM traffic (read+write) per stage, FP32, $B{=}4,H{=}16,N{=}4096$.}
+\label{fig:ncu}
+\end{figure}
+
+\begin{table}[t]
+\caption{Nsight Compute per-kernel metrics (FP32, $B{=}4,H{=}16,N{=}4096$)}
+\label{tab:ncu}
+\centering
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Ver. & Kernel & ms & DRAM rd & DRAM wr & reg & occ.\% \\
+ & & (ncu) & GiB & GiB & & ach. \\
+\midrule
+V1 & scores  & 426.4 & 0.26 & 5.29 & 39 & 93.9 \\
+V1 & softmax &  37.0 & 4.86 & 5.00 & 38 & 91.1 \\
+V1 & output  &  93.0 & 4.38 & 0.08 & 37 & 99.4 \\
+V2 & scores  &  65.5 & 0.18 & 2.63 & 40 & 81.0 \\
+V2 & softmax &  22.1 & 3.16 & 2.62 & 39 & 88.0 \\
+V2 & output  &  58.9 & 2.77 & 0.08 & 56 & 65.8 \\
+V3 & fused   & 139.0 & 0.23 & 0.07 & 92 & 16.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{V1.} The scores kernel takes 77\% of V1's time although it writes only 5.3\,GiB: each thread reads a full 64-element row of $Q$ and of $K$ from global memory, so every output costs $2\cdot64$ global loads and the only reuse comes from the L1/L2 caches. It writes the full $N^2$ table including the masked upper triangle.
+\textbf{V2.} Tiling cuts the scores kernel by $6.5\times$ and halves the DRAM writes (upper-triangle tiles are skipped). The remaining 11.5\,GiB of DRAM traffic, mostly $S$ and $P$ being written and read again, is what V3 removes.
+\textbf{V3.} DRAM traffic falls to 0.3\,GiB ($38\times$ less than V2): $Q$, $K$, $V$ and $O$ are 64\,MiB each, and repeated $K/V$ tile reads are mostly served by the 48\,MB L2. The kernel is therefore no longer DRAM-bound; it is limited by shared-memory traffic and FP32 instruction issue in the per-row loop ($3.0\times10^9$ shared-load wavefronts), at low occupancy (2 blocks of 4 warps per SM). The full warp-state breakdown is stored in the \texttt{.ncu-rep} files in the repository.
+
+\subsection{Profiling with Nsight Systems}
+Nsight Systems traces with NVTX ranges confirm that each V1/V2 call launches three kernels back to back on one stream with no host synchronisation, while V3 launches a single kernel. Table~\ref{tab:nsys} lists the per-call GPU time of the attention kernels inside a Pythia-70m prefill (FP16, $B{=}1$, $N{=}512$, 6 layers $\times$ 15 iterations). At this short length V3 (194\,$\mu$s) is \emph{slower} than V2 (170\,$\mu$s) because only $16\cdot8=128$ blocks are launched, while FlashAttention needs 16\,$\mu$s. For a 410m model at $N{=}2048$ (Fig.~\ref{fig:pythia}), however, the attention kernel dominates prefill: it is 77\% of V3's 145\,ms and 93\% of V1's 439\,ms. The wrapper (contiguity copies, checks, transpose) costs only about 1.2\,ms per forward.
+
+\begin{table}[t]
+\caption{Nsight Systems: attention kernels per layer call in Pythia-70m (FP16, $B{=}1,N{=}512$)}
+\label{tab:nsys}
+\centering
+\begin{tabular}{llrr}
+\toprule
+Impl. & Kernels per call & Avg $\mu$s each & Total $\mu$s \\
+\midrule
+V1 & scores / softmax / output & 333.1 / 40.8 / 88.3 & 462.2 \\
+V2 & scores / softmax / output & 58.7 / 13.4 / 97.9 & 170.0 \\
+V3 & fused & 194.2 & 194.2 \\
+SDPA & \texttt{flash\_fwd\_kernel} & 15.9 & 15.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig7_pythia410m_breakdown.png}
+\caption{Pythia-410m prefill time ($B{=}1$) split into attention kernel, wrapper and the rest of the model. For eager and SDPA only the total is shown.}
+\label{fig:pythia}
+\end{figure}
+
+\textbf{End-to-end.} For Pythia-410m in FP16 at $B{=}1,N{=}2048$, prefill takes 212\,ms with Transformers' eager attention, 52\,ms with SDPA, and 439/186/145\,ms with V1/V2/V3. V3 therefore beats the eager baseline by $1.46\times$ but not SDPA. Peak extra memory is 200.5\,MiB for V3 and SDPA versus 560\,MiB for V1/V2 and 552\,MiB for eager.
+
+%======================================================================
+\section{Discussion}
+
+\subsection{Discussion of results}
+The results support the three hypotheses we started with. (i) Extra memory is $O(N^2)$ for V1/V2 and $O(N)$ for V3, matching the analytical formula to within the allocator's rounding; this alone is what lets V3 handle $N\ge8192$ at $B{=}4,H{=}16$. (ii) V2's gain over V1 comes from reusing $Q/K$ and $P/V$ in shared memory and skipping upper-triangle tiles (V1 scores kernel $426\to66$\,ms under ncu). (iii) V3's gain over V2 comes from not writing and re-reading 11\,GiB of $S/P$ and from one launch instead of three. The gain is smaller than the $38\times$ traffic reduction suggests, because V3 becomes compute/shared-memory bound: each warp handles one query row at a time and performs a 64-term dot product per lane from shared memory, then a 32-step weighted sum per output dimension, so every FMA needs about one shared-memory load. At $\approx$2.1\,TFLOP/s V3 uses about 7\% of the L4's FP32 peak.
+
+\subsection{Comparison with published work}
+FlashAttention~\cite{dao2022} reports 2--4$\times$ speed-up over standard PyTorch attention and linear memory; our V3 is $2.9\times$ faster than the explicit PyTorch implementation in FP32 and reduces extra memory $129\times$, consistent with the paper's claims for the algorithmic idea. In absolute terms, however, PyTorch's FlashAttention-2 backend reaches 50.4\,TFLOP/s in FP16 on the same L4 ($23\times$ faster than V3), and the xFormers-style efficient backend reaches 6.4\,TFLOP/s in FP32 ($3.1\times$ faster). The gap comes from three design choices that these papers make and we did not: tensor-core MMA instructions (FP16 tensor-core peak on L4 is roughly $4\times$ the FP32 SIMT peak); a thread-block-level matrix multiply in which each thread owns a register tile of the output, so that every value loaded from shared memory is reused many times; and, in FlashAttention-2~\cite{dao2023}, minimising non-matmul operations such as rescaling. In short, our project reproduces the memory side of FlashAttention, but not the way it organises the math.
+
+\subsection{Problems faced}
+\begin{itemize}
+\item \textbf{NaN from uninitialised tables.} V2 initially produced sporadic NaNs on diagonal tiles because the upper triangle of $P$ was multiplied by 0 instead of being replaced by 0.
+\item \textbf{Partial warp reductions.} With $B_k{=}16$, a 16-lane shuffle gave lanes 16--31 a wrong $m'$ and $\ell'$, corrupting output dims 16--31 and 48--63. All lanes must take part in full-mask reductions.
+\item \textbf{Register arrays in local memory.} The register-$U$ variant only stays in registers when every index is a compile-time constant; we verified zero spills with \texttt{-Xptxas -v}.
+\item \textbf{False OOM.} The L2-flush buffer fragmented the caching allocator (see Section V-C).
+\item \textbf{FP16 eager reference is NaN.} We wrote a separate FP32 reference for accuracy.
+\item \textbf{Environment.} An automatic kernel upgrade broke the NVIDIA driver on the VM (pinned the previous kernel in GRUB); \texttt{ncu} needed elevated rights for performance counters (\texttt{ERR\_NVGPUCTRPERM}); Spot instances can be pre-empted, so all results were pushed after each run.
+\end{itemize}
+
+\subsection{Insights gained}
+\begin{itemize}
+\item Avoiding DRAM traffic is necessary but not sufficient: once the tables are gone, the kernel's inner loop and the shared-memory access pattern decide the speed.
+\item A single padding column was worth more (39\% latency) than any tile-size choice within a key tile size, and it is invisible without Nsight Compute's bank-conflict counters.
+\item Higher occupancy did not mean higher speed; tiles that keep all 32 lanes busy and reuse each $K/V$ tile across more rows win even at 17--25\% occupancy.
+\item Registers are the fastest private memory but must be used with static indexing; moving $U$ to registers also frees shared memory for an extra resident block.
+\item Profilers change the measurement: \texttt{ncu} times are at locked clocks, and benchmark methodology (L2 flushing, allocator state) can create or hide effects such as the false OOM.
+\end{itemize}
+
+\subsection{Possible improvements}
+(1) Replace the per-row SIMT dot products by warp-level MMA (\texttt{wmma}/\texttt{mma.sync}) on FP16 inputs for both $QK^\top$ and $PV$, which is the main reason for the gap to FlashAttention. (2) Give each thread a register tile of several rows and columns so each shared-memory load feeds several FMAs. (3) Double-buffer $K/V$ tiles with \texttt{cp.async} to overlap loads with compute. (4) For short sequences, split the key dimension across blocks (split-K / Flash-Decoding style) to fill all 58 SMs. (5) Support other head dimensions, padding masks, KV-cache decoding and the backward pass.
+
+%======================================================================
+\section{Conclusion}
+We built three versions of a causal-attention kernel and showed, with measurements and profiles, how tiling and then fusing the steps with online softmax remove the $\Nsq$ tables. The fused kernel is exact (FP32 perplexity within $3\times10^{-5}$ in Pythia), $4.2\times$ faster than the naive kernels and $2.9\times$ faster than PyTorch's explicit implementation, about $650\times$ faster than serial C++, and needs $129\times$ less extra memory, which lets it run at sequence lengths where the other implementations run out of memory. The tile sweep and ablations show that shared-memory bank conflicts and lane utilisation matter more than occupancy, and the comparison with FlashAttention shows that tensor-core-based compute is the next step.
+
+%======================================================================
+\section*{Individual Contributions}
+This is a single-member project. Table~\ref{tab:contrib} lists the contributions.
+
+\begin{table}[h]
+\caption{Contribution of each team member (fraction of each part)}
+\label{tab:contrib}
+\centering
+\begin{tabular}{lc}
+\toprule
+Part of the work & Yibo Sun (ys4140) \\
+\midrule
+Literature review and project design & 1/1 \\
+CPU reference and correctness tests & 1/1 \\
+V1, V2, V3 CUDA kernels and Python binding & 1/1 \\
+Tile sweep, ablations and benchmarks & 1/1 \\
+Nsight Systems / Nsight Compute profiling & 1/1 \\
+Pythia integration and accuracy study & 1/1 \\
+GCP environment setup & 1/1 \\
+Figures and report writing & 1/1 \\
+\midrule
+\textbf{Total} & \textbf{1/1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The code, raw results and profiler reports are available at \url{https://github.com/SuperSheldonSun/Memory-Efficient-Causal-Attention-in-CUDA}.
+
+\begin{thebibliography}{00}
+\bibitem{vaswani2017} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Proc. NeurIPS}, 2017, pp. 5998--6008.
+\bibitem{child2019} R. Child, S. Gray, A. Radford, and I. Sutskever, ``Generating long sequences with sparse transformers,'' arXiv:1904.10509, 2019.
+\bibitem{milakov2018} M. Milakov and N. Gimelshein, ``Online normalizer calculation for softmax,'' arXiv:1805.02867, 2018.
+\bibitem{rabe2021} M. N. Rabe and C. Staats, ``Self-attention does not need $O(n^2)$ memory,'' arXiv:2112.05682, 2021.
+\bibitem{dao2022} T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. R\'e, ``FlashAttention: Fast and memory-efficient exact attention with IO-awareness,'' in \emph{Proc. NeurIPS}, 2022.
+\bibitem{dao2023} T. Dao, ``FlashAttention-2: Faster attention with better parallelism and work partitioning,'' in \emph{Proc. ICLR}, 2024 (arXiv:2307.08691).
+\bibitem{shah2024} J. Shah \emph{et al.}, ``FlashAttention-3: Fast and accurate attention with asynchrony and low-precision,'' in \emph{Proc. NeurIPS}, 2024.
+\bibitem{xformers2022} B. Lefaudeux \emph{et al.}, ``xFormers: A modular and hackable Transformer modelling library,'' \url{https://github.com/facebookresearch/xformers}, 2022.
+\bibitem{biderman2023} S. Biderman \emph{et al.}, ``Pythia: A suite for analyzing large language models across training and scaling,'' in \emph{Proc. ICML}, 2023.
+\bibitem{kirk2022} W.-m. W. Hwu, D. B. Kirk, and I. El Hajj, \emph{Programming Massively Parallel Processors: A Hands-on Approach}, 4th ed. Morgan Kaufmann, 2022.
+\bibitem{cudaguide} NVIDIA, ``CUDA C++ Programming Guide,'' version 12.6, 2024.
+\end{thebibliography}
+
+\end{document}

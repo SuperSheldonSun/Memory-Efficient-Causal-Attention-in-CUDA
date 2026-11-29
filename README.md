@@ -6,6 +6,89 @@ EECS E4750 Fall 2026 · Project BBBB · Yibo Sun (ys4140)
 
 本文件是项目的**完整实现规格**：要写哪些文件、每个 kernel 怎么做、怎么测、怎么跑 benchmark、怎么 profile、最后交付什么。实现时逐条对照即可。
 
+## 当前状态（2026-11-29，NVIDIA L4）
+
+全部实现、测试、benchmark 和 profiling 都已完成，结果在 `results/` 和 `report/figures/` 下，可以开始写报告。
+
+- 正确性：`pytest -q tests/` 共 624 项全部通过（`results/pytest.log`）。
+- 自检：`bash scripts/check_results.sh` 输出 `ALL CHECKS PASSED`。
+
+### 主要结果
+
+`B=4, H=16, N=4096`（`results/kernels.csv`，L2 冲刷后的中位数）：
+
+| 方法 | FP32 延迟 (ms) | FP32 额外显存 (MiB) | FP16 延迟 (ms) | FP16 额外显存 (MiB) |
+|---|---|---|---|---|
+| V1 naive | 279.2 | 8256 | 276.6 | 8224 |
+| V2 tiled | 95.6 | 8256 | 93.7 | 8224 |
+| V3 fused | 66.3 | 64 | 62.6 | 32 |
+| PyTorch 显式实现 | 191.6 | 8256 | 92.3 | 4128 |
+| SDPA math | 197.1 | 9344 | 225.3 | 9536 |
+| SDPA efficient | 21.5 | 64 | 4.6 | 32 |
+| SDPA flash | n/a | n/a | 2.7 | 33 |
+
+`B=1, H=8, N=16384`：V1、V2 都能跑（额外显存 16416 MiB，等于两张 FP32 N×N 表），V3 只要 32 MiB。`B=4, H=16` 下 N≥8192 时 V1、V2 和显式实现需要 32 GiB 以上，真实 OOM。
+
+其他结果：
+
+- tile 扫描（`results/tiles.csv`）：最快的是 `block_q=32, block_k=32, u_storage=register`，FP32 62.6 ms，FP16 59.9 ms。
+- `key_pad=1` 把 shared memory 读的 bank conflict 从约 7×10⁹ 降到约 2×10⁵，延迟从 107.4 ms 降到 65.5 ms（FP32）。`fast_path` 和 `reverse_schedule` 的影响都在 1% 以内。
+- CPU 单线程（`results/cpu.csv`）：N=1024 时 423 ms，V3 为 0.66 ms。
+- Pythia 精度（`results/pythia_accuracy.csv`）：FP32 下三个版本的 perplexity 相对差都在 3×10⁻⁵ 以内，top-1 一致率 100%。FP16 下 pythia-410m 的相对差为 0.036%；pythia-70m 约 1%，误差集中在激活值很大的第 3–5 层，三个版本之间的差距也是同一量级，属于该模型在 FP16 下的数值不稳定。
+- Pythia prefill（`results/pythia_latency.csv`）：pythia-410m、FP16、B=1、N=2048 时，eager 212 ms，sdpa 52 ms，V1 439 ms，V2 186 ms，V3 145 ms。
+
+### 结果文件在哪里
+
+| 内容 | 位置 |
+|---|---|
+| 各 benchmark 的 CSV 和日志 | `results/*.csv`、`results/*.log` |
+| 大 N 显存核实（每个配置单独进程） | `results/memory_probe.csv` |
+| Nsight Compute 原始报告（FP32、FP16 各 17 份） | `results/ncu/*.ncu-rep`，打包版 `results/ncu_reports.tar.gz` |
+| Nsight Compute 摘要（画图用） | `results/ncu_summary_<name>_<dtype>.csv` |
+| Nsight Systems 原始报告和摘要 | `results/nsys_*.nsys-rep`、`results/nsys_*_stats_*.csv` |
+| 报告用的图 | `report/figures/fig1`–`fig5` |
+
+`.ncu-rep` 和 `.nsys-rep` 下载到本机后，可以直接用 Nsight Compute / Nsight Systems 打开分析（报告里带了源码，能看到逐行指标）。
+
+### 在 VM 上完整复现
+
+建议在 `tmux` 里跑，断线后用 `tmux attach -t rerun` 回来。
+
+```bash
+tmux new -s rerun
+cd ~/cuda-attention-gcp
+source ~/.venvs/cuda-attention/bin/activate
+export TORCH_CUDA_ARCH_LIST=8.9
+export PATH="$PATH:/usr/local/cuda/bin"
+
+bash scripts/check_env.sh
+pytest -q tests/ 2>&1 | tee results/pytest.log
+python bench/bench_cpu.py
+python bench/bench_kernels.py 2>&1 | tee results/bench_kernels.log
+python bench/bench_tiles.py
+bash profile/run_memory_probe.sh 2>&1 | tee results/memory_probe.log
+python pythia/pythia_integration.py 2>&1 | tee results/pythia_accuracy.log
+python bench/bench_pythia.py
+bash scripts/dump_ptxas.sh
+bash profile/run_nsys.sh
+bash profile/run_ncu.sh 2>&1 | tee results/ncu_run.log
+python scripts/make_figures.py
+bash scripts/check_results.sh
+```
+
+### 踩过的坑
+
+- **GPU 驱动突然失效**（`nvidia-smi` 报 couldn't communicate with the NVIDIA driver，pytest 全部 skipped）：系统自动升级了内核，驱动 560.35.03 在新内核 `6.8.0-1074-gcp` 上编译不过。解决办法是切回 `6.8.0-1070-gcp` 启动，并锁住内核包。注意 GCP 镜像里 `/etc/default/grub.d/50-cloudimg-settings.cfg` 会覆盖 `GRUB_DEFAULT`，两个文件都要改：
+  ```bash
+  sudo sed -i 's/^GRUB_DEFAULT=.*/GRUB_DEFAULT="Advanced options for Ubuntu>Ubuntu, with Linux 6.8.0-1070-gcp"/' /etc/default/grub /etc/default/grub.d/*.cfg
+  sudo update-grub && sudo reboot
+  sudo apt-mark hold linux-image-gcp linux-headers-gcp linux-gcp
+  ```
+- **ncu 没有权限**（`ERR_NVGPUCTRPERM`）：`run_ncu.sh` 会自动改用免密 sudo，不需要手动处理。
+- **大 N 的假 OOM**：L2 冲刷 buffer 曾经从缓存的 8 GiB 空闲块里切出来，导致明明放得下也 OOM。现在 `timing.time_cuda` 分配冲刷 buffer 前会先 `empty_cache()`。
+- **FP16 下 eager 的 perplexity 是 NaN**：transformers 的 eager 用 FP16 算 QKᵀ 会溢出。精度比较改用 `reference_fp32`（见第 8 节）。
+- **`nsys stats` 不覆盖旧文件**：脚本里已经加了 `--force-export=true --force-overwrite=true`。
+
 ---
 
 ## 0. 固定的范围和约定
@@ -446,9 +529,9 @@ nsys profile -o results/nsys_pythia  --trace=cuda,nvtx python bench/bench_pythia
 
 ```bash
 # V1 / V2：3 个 kernel
-ncu --set full -k regex:attention --launch-count 3 -o results/ncu_<name> python bench/bench_kernels.py --single <name> --profile
+ncu --set full -k regex:attention --launch-count 3 -o results/ncu/ncu_<name>_<dtype> python bench/bench_kernels.py --single <name> --profile --dtype <dtype>
 # V3：1 个 kernel
-ncu --set full -k regex:attention --launch-count 1 -o results/ncu_<name> python bench/bench_kernels.py --single <name> --profile
+ncu --set full -k regex:attention --launch-count 1 -o results/ncu/ncu_<name>_<dtype> python bench/bench_kernels.py --single <name> --profile --dtype <dtype>
 ```
 
 kernel 函数名统一以 `attention_` 开头，这样上面的 `-k regex:attention` 才能匹配到。
@@ -466,7 +549,7 @@ kernel 函数名统一以 `attention_` 开头，这样上面的 `-k regex:attent
 | Occupancy 上限来源 | Occupancy 一节的 Block Limit Shared Mem / Block Limit Registers，以及 Launch Statistics 一节的 Shared Memory Configuration Size（用来确认 carveout 请求有没有生效） |
 | Stall 原因 | Warp State Statistics 一节 |
 
-把 `.ncu-rep` 拷回本机，用 Nsight Compute GUI 截图放进报告。
+实际直接运行 `bash profile/run_ncu.sh` 即可（默认 FP32 和 FP16 都采集，`DTYPES=fp32` 只采集一种）。把 `results/ncu/*.ncu-rep`（或 `results/ncu_reports.tar.gz`）拷回本机，用 Nsight Compute GUI 打开分析、截图放进报告。
 
 ---
 
@@ -525,17 +608,17 @@ def custom_causal_attention(module, query, key, value, attention_mask, scaling=N
 
 ## 9. 最终交付清单
 
-- [ ] `csrc/` 下的 4 个实现 + binding，`python -c "import causal_attention"` 能完成编译
-- [ ] `pytest -q tests/` 全部通过，输出保存到 `results/pytest.log`
-- [ ] `results/` 中有：`cpu.csv`、`kernels.csv`、`tiles.csv`、`pythia_accuracy.csv`、`pythia_latency.csv`、`ptxas_v3.log`，以及 nsys 和 ncu 报告（或其摘要截图）
-- [ ] `scripts/make_figures.py` 生成以下图表：
+- [x] `csrc/` 下的 4 个实现 + binding，`python -c "import causal_attention"` 能完成编译
+- [x] `pytest -q tests/` 全部通过，输出保存到 `results/pytest.log`
+- [x] `results/` 中有：`cpu.csv`、`kernels.csv`、`tiles.csv`、`pythia_accuracy.csv`、`pythia_latency.csv`、`ptxas_v3.log`，以及 nsys 和 ncu 报告（或其摘要截图）
+- [x] `scripts/make_figures.py` 生成以下图表：
   1. 额外显存 vs N（对数坐标，包含实测值和理论值，标出 OOM 点）
   2. 延迟 vs N（FP32、FP16 各一张）
   3. tile 扫描热力图（延迟、寄存器数、occupancy）
   4. 三组 V3 消融：`key_pad`（bank conflict 数量、wavefront 数和延迟）、`fast_path`（延迟）、`reverse_schedule`（延迟）
   5. Pythia prefill 时间拆分（堆叠柱状图）
 - [ ] 报告：动机、算法、并行化设计、正确性、性能和显存结果、profiling 分析、局限性（未使用 tensor core、只支持 D=64、只做前向）
-- [ ] Git 历史至少 5 次有意义的 commit，大致对应：CPU 参考和测试 → V1 → V2 → V3 → FP16 + 调参 + profiling → Pythia + 报告
+- [x] Git 历史至少 5 次有意义的 commit，大致对应：CPU 参考和测试 → V1 → V2 → V3 → FP16 + 调参 + profiling → Pythia + 报告
 
 ## 10. 预期结论（写报告时用实测数据验证或推翻）
 

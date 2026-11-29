@@ -1,0 +1,21 @@
+[pythia-70m fp32] transformers eager perplexity = 10.7315
+[pythia-70m fp32] reference_fp32 perplexity = 10.7315
+[pythia-70m fp32] custom_causal_v1: worst layer err 4.440e-03, logits err 3.992e-02, top-1 agreement 100.00%, ppl 10.7318 (rel diff 0.0028%)
+[pythia-70m fp32] custom_causal_v2: worst layer err 5.767e-03, logits err 5.804e-02, top-1 agreement 100.00%, ppl 10.7317 (rel diff 0.0011%)
+[pythia-70m fp32] custom_causal_v3: worst layer err 4.795e-03, logits err 4.187e-02, top-1 agreement 100.00%, ppl 10.7316 (rel diff 0.0008%)
+[pythia-70m fp16] transformers eager perplexity = nan
+[pythia-70m fp16] reference_fp32 perplexity = 11.1034
+[pythia-70m fp16] custom_causal_v1: worst layer err 1.344e+00, logits err 1.550e+01, top-1 agreement 94.40%, ppl 11.0701 (rel diff 0.3002%)
+[pythia-70m fp16] custom_causal_v2: worst layer err 1.123e+00, logits err 1.600e+01, top-1 agreement 94.20%, ppl 11.0345 (rel diff 0.6210%)
+[pythia-70m fp16] custom_causal_v3: worst layer err 1.674e+00, logits err 1.500e+01, top-1 agreement 93.40%, ppl 10.9843 (rel diff 1.0732%)
+[pythia-410m fp32] transformers eager perplexity = 3.9828
+[pythia-410m fp32] reference_fp32 perplexity = 3.9828
+[pythia-410m fp32] custom_causal_v1: worst layer err 6.707e-03, logits err 1.471e-02, top-1 agreement 100.00%, ppl 3.9828 (rel diff 0.0002%)
+[pythia-410m fp32] custom_causal_v2: worst layer err 5.911e-03, logits err 1.336e-02, top-1 agreement 100.00%, ppl 3.9828 (rel diff 0.0001%)
+[pythia-410m fp32] custom_causal_v3: worst layer err 5.794e-03, logits err 1.599e-02, top-1 agreement 100.00%, ppl 3.9828 (rel diff 0.0002%)
+[pythia-410m fp16] transformers eager perplexity = nan
+[pythia-410m fp16] reference_fp32 perplexity = 3.9853
+[pythia-410m fp16] custom_causal_v1: worst layer err 1.312e+00, logits err 2.867e+00, top-1 agreement 99.40%, ppl 3.9826 (rel diff 0.0670%)
+[pythia-410m fp16] custom_causal_v2: worst layer err 1.241e+00, logits err 2.406e+00, top-1 agreement 99.25%, ppl 3.9805 (rel diff 0.1205%)
+[pythia-410m fp16] custom_causal_v3: worst layer err 1.458e+00, logits err 2.148e+00, top-1 agreement 99.35%, ppl 3.9867 (rel diff 0.0362%)
+wrote /home/sunyibo2027/cuda-attention-gcp/results/pythia_accuracy.csv

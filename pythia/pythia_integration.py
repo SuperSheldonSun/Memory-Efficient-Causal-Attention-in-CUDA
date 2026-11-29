@@ -7,6 +7,7 @@
 import argparse
 import csv
 import gc
+import math
 import os
 import sys
 
@@ -24,6 +25,7 @@ MODEL_IDS = {
 }
 DTYPE_BY_NAME = {"fp32": torch.float32, "fp16": torch.float16}
 CUSTOM_VERSIONS = ["v1", "v2", "v3"]
+REFERENCE_IMPLEMENTATION = "reference_fp32"
 PERPLEXITY_TOKENS = 2000
 MASKED_THRESHOLD = -1e4
 
@@ -121,12 +123,49 @@ def make_custom_attention(version):
     return custom_causal_attention
 
 
+def reference_fp32_attention(module, query, key, value, attention_mask, scaling=None, dropout=0.0, **kwargs):
+    """精度比较用的参考 attention：和 eager 的公式一样，但 Q、K、V 先升到 FP32 再算。
+    transformers 自带的 eager 在 FP16 下直接用 FP16 做 QKᵀ，Pythia 的某些层分数会溢出成 inf，
+    softmax 之后变成 NaN；自己的 kernel 用 FP32 累加不会溢出，所以 FP16 比较必须用这个参考。"""
+    if scaling is None:
+        raise ValueError("reference attention expects an explicit scaling")
+    query_length = query.shape[-2]
+    key_length = key.shape[-2]
+
+    # Q、K、V 升到 FP32
+    query_fp32 = query.float()
+    key_fp32 = key.float()
+    value_fp32 = value.float()
+
+    # 分数和 mask 都在 FP32 下处理；没有传 mask 时自己构造因果 mask
+    scores = torch.matmul(query_fp32, key_fp32.transpose(2, 3)) * scaling
+    if attention_mask is None:
+        future_positions = torch.ones(query_length, key_length, dtype=torch.bool, device=query.device).triu(1)
+        scores = scores.masked_fill(future_positions, float("-inf"))
+    else:
+        causal_mask = attention_mask[:, :, :, :key_length]
+        if causal_mask.dtype == torch.bool:
+            scores = scores.masked_fill(~causal_mask, float("-inf"))
+        else:
+            scores = scores + causal_mask.float()
+
+    # softmax 和乘 V 也在 FP32 下做，最后才转回模型的 dtype
+    weights = torch.softmax(scores, dim=-1)
+    attention_output = torch.matmul(weights, value_fp32)
+    attention_output = attention_output.to(query.dtype)
+
+    # [B, H, N, 64] → [B, N, H, 64]
+    attention_output = attention_output.transpose(1, 2).contiguous()
+    return attention_output, None
+
+
 def register_custom_attention():
-    """注册 custom_causal_v1 / v2 / v3，加载模型时用 attn_implementation 指定。"""
+    """注册 custom_causal_v1 / v2 / v3 和参考实现 reference_fp32，加载模型时用 attn_implementation 指定。"""
     from transformers import AttentionInterface
 
     for version in CUSTOM_VERSIONS:
         AttentionInterface.register(f"custom_causal_{version}", make_custom_attention(version))
+    AttentionInterface.register(REFERENCE_IMPLEMENTATION, reference_fp32_attention)
 
 
 def load_model(model_id, dtype, attention_implementation):
@@ -209,14 +248,33 @@ def main():
         for dtype_name in [name.strip() for name in arguments.dtypes.split(",") if name.strip()]:
             dtype = DTYPE_BY_NAME[dtype_name]
 
-            # eager 作为参考
-            reference_model = load_model(model_id, dtype, "eager")
+            # transformers 自带的 eager 只记录 perplexity（FP16 下可能是 NaN，单独记下来说明原因），不再作为参考
+            eager_model = load_model(model_id, dtype, "eager")
+            _, eager_logits = run_and_capture(eager_model, input_ids)
+            eager_perplexity = perplexity_from_logits(eager_logits, input_ids)
+            del eager_model, eager_logits
+            gc.collect()
+            torch.cuda.empty_cache()
+            print(f"[{model_name} {dtype_name}] transformers eager perplexity = {eager_perplexity:.4f}", flush=True)
+
+            # 参考实现：attention 内部用 FP32 计算，模型其余部分和自定义版本完全一样（同一个 dtype）
+            reference_model = load_model(model_id, dtype, REFERENCE_IMPLEMENTATION)
             reference_layers, reference_logits = run_and_capture(reference_model, input_ids)
             reference_perplexity = perplexity_from_logits(reference_logits, input_ids)
             del reference_model
             gc.collect()
             torch.cuda.empty_cache()
-            print(f"[{model_name} {dtype_name}] eager perplexity = {reference_perplexity:.4f}", flush=True)
+            print(f"[{model_name} {dtype_name}] reference_fp32 perplexity = {reference_perplexity:.4f}", flush=True)
+
+            # 参考结果里出现 NaN/Inf 就直接报错，避免再写出一份无效的比较
+            reference_has_bad_values = not math.isfinite(reference_perplexity)
+            for reference_output in reference_layers:
+                if not bool(torch.isfinite(reference_output).all()):
+                    reference_has_bad_values = True
+            if not bool(torch.isfinite(reference_logits).all()):
+                reference_has_bad_values = True
+            if reference_has_bad_values:
+                raise RuntimeError(f"[{model_name} {dtype_name}] reference_fp32 produced NaN/Inf; comparison would be invalid")
 
             for version in CUSTOM_VERSIONS:
                 implementation = f"custom_causal_{version}"
@@ -239,7 +297,8 @@ def main():
                 worst_layer_error = max((custom - reference).abs().max().item() for custom, reference in zip(custom_layers, reference_layers))
                 csv_rows.append([model_name, dtype_name, implementation, "logits_max_abs_err", "", f"{logits_error:.6e}"])
                 csv_rows.append([model_name, dtype_name, implementation, "top1_agreement", "", f"{top1_agreement:.6f}"])
-                csv_rows.append([model_name, dtype_name, implementation, "perplexity_eager", "", f"{reference_perplexity:.6f}"])
+                csv_rows.append([model_name, dtype_name, implementation, "perplexity_eager_transformers", "", f"{eager_perplexity:.6f}"])
+                csv_rows.append([model_name, dtype_name, implementation, "perplexity_reference", "", f"{reference_perplexity:.6f}"])
                 csv_rows.append([model_name, dtype_name, implementation, "perplexity_custom", "", f"{custom_perplexity:.6f}"])
                 csv_rows.append([model_name, dtype_name, implementation, "perplexity_rel_diff", "", f"{relative_difference:.6e}"])
                 print(f"[{model_name} {dtype_name}] {implementation}: worst layer err {worst_layer_error:.3e}, "

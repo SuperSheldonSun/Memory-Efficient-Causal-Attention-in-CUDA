@@ -73,6 +73,8 @@ pip install transformers==<锁定一个版本> pytest pandas matplotlib
   sudo update-initramfs -u && sudo reboot
   ```
 
+`profile/run_ncu.sh` 开始前会先试采一个指标：遇到 `ERR_NVGPUCTRPERM` 时自动改用免密 `sudo`（GCP VM 默认可以），sudo 也不行就打印上面的永久方案并退出，不会再出现"脚本跑完了但没有报告"的情况。
+
 如果 `ncu` 和 `nsys` 不在 PATH 里，先到 `/usr/local/cuda/bin` 下找；找不到就从 NVIDIA 的 apt 源安装 `nsight-compute` 和 `nsight-systems`。
 
 `scripts/check_env.sh` 会依次检查 GPU、nvcc、torch、ncu 权限（对一个最小 kernel 跑 `ncu --metrics gpu__time_duration.sum`），开机后先跑它。
@@ -105,9 +107,11 @@ cuda/
 │   └── pythia_integration.py      # 注册自定义 attention，比较层输出和 logits
 ├── profile/
 │   ├── run_nsys.sh
-│   └── run_ncu.sh
+│   ├── run_ncu.sh                 # 原始报告在 results/ncu/，另有 results/ncu_reports.tar.gz
+│   └── run_memory_probe.sh        # 每个配置单独开进程核实大 N 的 OOM
 ├── scripts/
 │   ├── check_env.sh
+│   ├── check_results.sh           # push 前检查 ncu 报告、图片、Pythia 精度和大 N 显存结果
 │   ├── dump_ptxas.sh              # 强制重新编译，生成 results/ptxas_v3.log
 │   └── make_figures.py            # 从 results/*.csv 画报告用的图
 ├── results/                       # 所有 csv、log、.nsys-rep、.ncu-rep（push 到 git，大文件用 git lfs 或只留摘要）
@@ -410,7 +414,7 @@ for key_tile_index = 0 .. last_key_tile:
   - PyTorch 显式实现（`matmul + masked_fill + softmax + matmul`）
   - SDPA，用 `torch.nn.attention.sdpa_kernel` 分别强制 `MATH`、`EFFICIENT_ATTENTION`、`FLASH_ATTENTION` 三个后端（FLASH 只支持 FP16，FP32 那一行标为 n/a）
 - FP32 和 FP16 都要跑。
-- 遇到 OOM 时用 `try/except torch.cuda.OutOfMemoryError` 捕获，记为 `status=oom`。在 except 分支里把本配置的输出和中间张量设为 `None` 或 `del` 掉，并删除异常对象本身（异常对象会通过 traceback 继续持有那些张量），然后调用 `gc.collect()`、`torch.cuda.empty_cache()`、`torch.cuda.reset_peak_memory_stats()`，再进入下一个配置。这样上一次 OOM 的残留不会影响后面配置的显存和计时。目标是展示 V1、V2 和显式实现在大 N 下 OOM，而 V3 仍然能运行。
+- 遇到 OOM 时用 `try/except torch.cuda.OutOfMemoryError` 捕获，记为 `status=oom`。在 except 分支里把本配置的输出和中间张量设为 `None` 或 `del` 掉，并删除异常对象本身（异常对象会通过 traceback 继续持有那些张量），然后调用 `gc.collect()`、`torch.cuda.empty_cache()`、`torch.cuda.reset_peak_memory_stats()`，再进入下一个配置。这样上一次 OOM 的残留不会影响后面配置的显存和计时。第一次 OOM 后会彻底清理再重试一次，两次都失败才记为 oom，并在 CSV 里记下 `free_mib_before`（开始前 cudaMemGetInfo 的空闲显存）和 `oom_stage`（在测显存还是计时阶段放不下）。不再因为更小的 N 已经 OOM 就直接跳过更大的 N。`profile/run_memory_probe.sh` 会对每个配置单独开一个进程只跑 1 次前向，用来核实 OOM 是否真实。目标是展示 V1、V2 和显式实现在大 N 下 OOM，而 V3 仍然能运行。
 
 ### 6.4 `bench_tiles.py`
 
@@ -505,9 +509,9 @@ def custom_causal_attention(module, query, key, value, attention_mask, scaling=N
 
 **验证项**：
 
-1. 层输出：用 forward hook 记录每一层 attention 模块的输出，与 `attn_implementation="eager"` 对比，报告每一层的最大绝对误差。
+1. 层输出：用 forward hook 记录每一层 attention 模块的输出，与参考实现 `attn_implementation="reference_fp32"` 对比，报告每一层的最大绝对误差。参考实现的公式和 transformers 的 eager 一样，但 Q、K、V 先升到 FP32 再算：transformers 4.51.3 的 eager 在 FP16 下直接用 FP16 做 QKᵀ，Pythia 的部分层分数会溢出成 inf，softmax 后变成 NaN（之前 FP16 的 eager perplexity 是 NaN 就是这个原因）。eager 的 perplexity 仍然记录为 `perplexity_eager_transformers`，只作说明，不作为参考；参考结果里出现 NaN/Inf 时脚本直接报错退出。
 2. Logits：最大绝对误差；每个位置 top-1 token 的一致率（目标为 100%，FP16 下允许个别位置因为 logit 接近而不一致，需要说明）。
-3. Perplexity：用一段固定的文本（直接写在脚本里，约 2000 个 token）计算 perplexity，与 eager 的差值应 < 0.1%。
+3. Perplexity：用一段固定的文本（直接写在脚本里，约 2000 个 token）计算 perplexity，与参考实现的差值应 < 0.1%。
 4. FP32 和 FP16 都要做。
 
 **`bench_pythia.py` 计时**：B∈{1,4}，N∈{128,512,1024,2048}，比较 eager、sdpa 和 custom v1/v2/v3。用**两种分开的跑法**：

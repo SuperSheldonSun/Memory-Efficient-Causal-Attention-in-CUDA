@@ -1,0 +1,37 @@
+ncu has no permission to GPU performance counters, retrying with sudo
+ncu permission ok (prefix: 'sudo -E env PATH=/home/sunyibo2027/.venvs/cuda-attention/bin:/usr/local/cuda-12.6/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/cuda/bin:/usr/local/cuda/bin HOME=/home/sunyibo2027')
+=== ncu v1 (fp16) ===
+    3.7M  results/ncu/ncu_v1_fp16.ncu-rep
+=== ncu v2 (fp16) ===
+    4.1M  results/ncu/ncu_v2_fp16.ncu-rep
+=== ncu v3_q8_k16_shared (fp16) ===
+    5.2M  results/ncu/ncu_v3_q8_k16_shared_fp16.ncu-rep
+=== ncu v3_q8_k16_register (fp16) ===
+    6.1M  results/ncu/ncu_v3_q8_k16_register_fp16.ncu-rep
+=== ncu v3_q8_k32_shared (fp16) ===
+    5.5M  results/ncu/ncu_v3_q8_k32_shared_fp16.ncu-rep
+=== ncu v3_q8_k32_register (fp16) ===
+    5.4M  results/ncu/ncu_v3_q8_k32_register_fp16.ncu-rep
+=== ncu v3_q16_k16_shared (fp16) ===
+    5.5M  results/ncu/ncu_v3_q16_k16_shared_fp16.ncu-rep
+=== ncu v3_q16_k16_register (fp16) ===
+    6.4M  results/ncu/ncu_v3_q16_k16_register_fp16.ncu-rep
+=== ncu v3_q16_k32_shared (fp16) ===
+    5.9M  results/ncu/ncu_v3_q16_k32_shared_fp16.ncu-rep
+=== ncu v3_q16_k32_register (fp16) ===
+    5.8M  results/ncu/ncu_v3_q16_k32_register_fp16.ncu-rep
+=== ncu v3_q32_k16_shared (fp16) ===
+    7.1M  results/ncu/ncu_v3_q32_k16_shared_fp16.ncu-rep
+=== ncu v3_q32_k16_register (fp16) ===
+    6.1M  results/ncu/ncu_v3_q32_k16_register_fp16.ncu-rep
+=== ncu v3_q32_k32_shared (fp16) ===
+    8.0M  results/ncu/ncu_v3_q32_k32_shared_fp16.ncu-rep
+=== ncu v3_q32_k32_register (fp16) ===
+    7.8M  results/ncu/ncu_v3_q32_k32_register_fp16.ncu-rep
+=== ncu v3_keypad0 (fp16) ===
+    7.8M  results/ncu/ncu_v3_keypad0_fp16.ncu-rep
+=== ncu v3_nofastpath (fp16) ===
+    6.7M  results/ncu/ncu_v3_nofastpath_fp16.ncu-rep
+=== ncu v3_ascending (fp16) ===
+    8.0M  results/ncu/ncu_v3_ascending_fp16.ncu-rep
+ncu done: 34 reports in results/ncu/

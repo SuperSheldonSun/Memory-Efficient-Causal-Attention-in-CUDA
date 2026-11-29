@@ -1,0 +1,7 @@
+==PROF== Connected to process 12889 (/usr/bin/python3.10)
+==PROF== Profiling "attention_v3_fused_kernel": 0%
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 39 passes
+profiled v3_ascending: output shape (4, 16, 4096, 64)
+==PROF== Disconnected from process 12889
+==PROF== Report: /home/sunyibo2027/cuda-attention-gcp/results/ncu/ncu_v3_ascending_fp16.ncu-rep

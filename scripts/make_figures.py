@@ -88,15 +88,17 @@ def figure_memory(kernels):
             theoretical_mib = 2 * batch_size * num_heads * sequence_lengths ** 2 * 4 / 2 ** 20
             axis.plot(sequence_lengths, theoretical_mib, "k--", label="theory: 2 FP32 N×N tables")
             top_value = theoretical_mib.max()
-            for method in METHOD_ORDER:
+            for method_index, method in enumerate(METHOD_ORDER):
                 method_rows = shape_rows[shape_rows["version"] == method].sort_values("N")
                 ok_rows = method_rows[method_rows["status"] == "ok"]
                 oom_rows = method_rows[method_rows["status"] == "oom"]
                 if len(ok_rows) == 0 and len(oom_rows) == 0:
                     continue
                 line = axis.plot(ok_rows["N"], ok_rows["extra_mib"], marker="o", label=method)[0]
+                # 每个方法的 OOM 标记放在不同高度，避免互相盖住
                 if len(oom_rows) > 0:
-                    axis.scatter(oom_rows["N"], [top_value] * len(oom_rows), marker="x", s=80, color=line.get_color())
+                    marker_height = top_value * (1.6 ** method_index)
+                    axis.scatter(oom_rows["N"], [marker_height] * len(oom_rows), marker="x", s=80, color=line.get_color())
             axis.set_xscale("log", base=2)
             axis.set_yscale("log")
             axis.set_xlabel("N")

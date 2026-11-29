@@ -12,5 +12,5 @@ nsys profile -o results/nsys_pythia  --force-overwrite true --trace=cuda,nvtx py
 
 # 导出 kernel 和 NVTX 摘要，方便不打开 GUI 也能写报告（旧的 sqlite 会让 nsys stats 拒绝导出，先删掉再强制重新导出）
 rm -f results/nsys_kernels.sqlite results/nsys_pythia.sqlite
-nsys stats --force-export=true --report cuda_gpu_kern_sum,nvtx_sum --format csv --output results/nsys_kernels_stats results/nsys_kernels.nsys-rep
-nsys stats --force-export=true --report cuda_gpu_kern_sum,nvtx_sum --format csv --output results/nsys_pythia_stats  results/nsys_pythia.nsys-rep
+nsys stats --force-export=true --force-overwrite=true --report cuda_gpu_kern_sum,nvtx_sum --format csv --output results/nsys_kernels_stats results/nsys_kernels.nsys-rep
+nsys stats --force-export=true --force-overwrite=true --report cuda_gpu_kern_sum,nvtx_sum --format csv --output results/nsys_pythia_stats  results/nsys_pythia.nsys-rep

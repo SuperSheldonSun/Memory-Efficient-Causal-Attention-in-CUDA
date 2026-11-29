@@ -1,0 +1,226 @@
+fp32 B=1 H=8 N=  256 v1              ok   median=0.1475 ms extra=4.50 MiB free_before=22397 MiB 
+fp32 B=1 H=8 N=  256 v2              ok   median=0.0788 ms extra=4.50 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 v3              ok   median=0.1004 ms extra=0.50 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 explicit        ok   median=0.0891 ms extra=12.62 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 sdpa_math       ok   median=0.1055 ms extra=5.25 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N=  256 sdpa_efficient  ok   median=0.0522 ms extra=0.50 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N=  256 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N=  512 v1              ok   median=0.4864 ms extra=17.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 v2              ok   median=0.1905 ms extra=17.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 v3              ok   median=0.2058 ms extra=1.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 explicit        ok   median=0.2447 ms extra=17.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 sdpa_math       ok   median=0.2355 ms extra=20.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 sdpa_efficient  ok   median=0.1055 ms extra=1.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  512 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 1024 v1              ok   median=1.8872 ms extra=66.00 MiB free_before=22341 MiB 
+fp32 B=1 H=8 N= 1024 v2              ok   median=0.7178 ms extra=66.00 MiB free_before=22341 MiB 
+fp32 B=1 H=8 N= 1024 v3              ok   median=0.6789 ms extra=2.00 MiB free_before=22341 MiB 
+fp32 B=1 H=8 N= 1024 explicit        ok   median=1.2042 ms extra=66.00 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_math       ok   median=1.3906 ms extra=78.01 MiB free_before=22341 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_efficient  ok   median=0.2294 ms extra=2.00 MiB free_before=22341 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 2048 v1              ok   median=8.2821 ms extra=260.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 v2              ok   median=3.1462 ms extra=260.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 v3              ok   median=2.2666 ms extra=4.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 explicit        ok   median=6.2582 ms extra=260.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_math       ok   median=6.2075 ms extra=308.02 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_efficient  ok   median=0.8177 ms extra=4.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 4096 v1              ok   median=33.7357 ms extra=1032.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 4096 v2              ok   median=12.3756 ms extra=1032.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 4096 v3              ok   median=8.3845 ms extra=8.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 4096 explicit        ok   median=24.3988 ms extra=1032.00 MiB free_before=22305 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_math       ok   median=25.5355 ms extra=1224.03 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_efficient  ok   median=2.8954 ms extra=8.00 MiB free_before=22321 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 8192 v1              ok   median=142.9612 ms extra=4112.00 MiB free_before=22293 MiB 
+fp32 B=1 H=8 N= 8192 v2              ok   median=51.2978 ms extra=4112.00 MiB free_before=22293 MiB 
+fp32 B=1 H=8 N= 8192 v3              ok   median=33.0993 ms extra=16.00 MiB free_before=22293 MiB 
+fp32 B=1 H=8 N= 8192 explicit        ok   median=95.3441 ms extra=4112.00 MiB free_before=22229 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_math       ok   median=99.5584 ms extra=4880.06 MiB free_before=22293 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_efficient  ok   median=10.7571 ms extra=16.00 MiB free_before=22293 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N=16384 v1              ok   median=552.7224 ms extra=16416.00 MiB free_before=22245 MiB 
+fp32 B=1 H=8 N=16384 v2              ok   median=211.1109 ms extra=16416.00 MiB free_before=22245 MiB 
+fp32 B=1 H=8 N=16384 v3              ok   median=130.7515 ms extra=32.00 MiB free_before=22245 MiB 
+fp32 B=1 H=8 N=16384 explicit        ok   median=408.7706 ms extra=16416.00 MiB free_before=21989 MiB 
+fp32 B=1 H=8 N=16384 sdpa_math       ok   median=419.6444 ms extra=19488.13 MiB free_before=22245 MiB 
+fp32 B=1 H=8 N=16384 sdpa_efficient  ok   median=42.3291 ms extra=32.00 MiB free_before=22245 MiB 
+fp32 B=1 H=8 N=16384 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N=  256 v1              ok   median=1.0921 ms extra=36.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  256 v2              ok   median=0.3707 ms extra=36.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  256 v3              ok   median=0.3410 ms extra=4.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  256 explicit        ok   median=0.4884 ms extra=36.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 sdpa_math       ok   median=0.5396 ms extra=40.27 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  256 sdpa_efficient  ok   median=0.1475 ms extra=4.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  256 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N=  512 v1              ok   median=4.2711 ms extra=136.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  512 v2              ok   median=1.5565 ms extra=136.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  512 v3              ok   median=1.2012 ms extra=8.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  512 explicit        ok   median=3.2338 ms extra=136.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 sdpa_math       ok   median=3.0259 ms extra=153.03 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  512 sdpa_efficient  ok   median=0.4168 ms extra=8.00 MiB free_before=22321 MiB 
+fp32 B=4 H=16 N=  512 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 1024 v1              ok   median=17.1489 ms extra=528.00 MiB free_before=22293 MiB 
+fp32 B=4 H=16 N= 1024 v2              ok   median=6.1158 ms extra=528.00 MiB free_before=22293 MiB 
+fp32 B=4 H=16 N= 1024 v3              ok   median=4.4923 ms extra=16.00 MiB free_before=22293 MiB 
+fp32 B=4 H=16 N= 1024 explicit        ok   median=12.1129 ms extra=528.00 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_math       ok   median=11.7596 ms extra=596.06 MiB free_before=22293 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_efficient  ok   median=1.5053 ms extra=16.00 MiB free_before=22293 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 2048 v1              ok   median=69.6730 ms extra=2080.00 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 v2              ok   median=23.9340 ms extra=2080.00 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 v3              ok   median=17.1602 ms extra=32.00 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 explicit        ok   median=47.2330 ms extra=2080.00 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_math       ok   median=47.7338 ms extra=2352.13 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_efficient  ok   median=5.6525 ms extra=32.00 MiB free_before=22245 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 4096 v1              ok   median=279.2253 ms extra=8256.00 MiB free_before=22149 MiB 
+fp32 B=4 H=16 N= 4096 v2              ok   median=95.6052 ms extra=8256.00 MiB free_before=22149 MiB 
+fp32 B=4 H=16 N= 4096 v3              ok   median=66.2958 ms extra=64.00 MiB free_before=22149 MiB 
+fp32 B=4 H=16 N= 4096 explicit        ok   median=191.6421 ms extra=8256.00 MiB free_before=22133 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_math       ok   median=197.1302 ms extra=9344.25 MiB free_before=22149 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_efficient  ok   median=21.5281 ms extra=64.00 MiB free_before=22149 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+    OOM at stage=memory attempt=1 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 v1              oom  median= ms extra= MiB free_before=21957 MiB memory
+    OOM at stage=memory attempt=1 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 v2              oom  median= ms extra= MiB free_before=21957 MiB memory
+fp32 B=4 H=16 N= 8192 v3              ok   median=266.5728 ms extra=128.00 MiB free_before=21957 MiB 
+    OOM at stage=memory attempt=1 free_before=21893 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.38 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=21893 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.38 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 explicit        oom  median= ms extra= MiB free_before=21893 MiB memory
+    OOM at stage=memory attempt=1 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.07 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=21957 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.07 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 sdpa_math       oom  median= ms extra= MiB free_before=21957 MiB memory
+fp32 B=4 H=16 N= 8192 sdpa_efficient  ok   median=82.6179 ms extra=128.00 MiB free_before=21957 MiB 
+fp32 B=4 H=16 N= 8192 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+    OOM at stage=memory attempt=1 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 v1              oom  median= ms extra= MiB free_before=21573 MiB memory
+    OOM at stage=memory attempt=1 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 v2              oom  median= ms extra= MiB free_before=21573 MiB memory
+fp32 B=4 H=16 N=16384 v3              ok   median=1031.6979 ms extra=256.00 MiB free_before=21573 MiB 
+    OOM at stage=memory attempt=1 free_before=21317 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 20.82 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21317 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 20.82 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 explicit        oom  median= ms extra= MiB free_before=21317 MiB memory
+    OOM at stage=memory attempt=1 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.57 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21573 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.57 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 sdpa_math       oom  median= ms extra= MiB free_before=21573 MiB memory
+fp32 B=4 H=16 N=16384 sdpa_efficient  ok   median=324.6136 ms extra=256.00 MiB free_before=21573 MiB 
+fp32 B=4 H=16 N=16384 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp16 B=1 H=8 N=  256 v1              ok   median=0.1485 ms extra=4.25 MiB free_before=22339 MiB 
+fp16 B=1 H=8 N=  256 v2              ok   median=0.0799 ms extra=4.25 MiB free_before=22339 MiB 
+fp16 B=1 H=8 N=  256 v3              ok   median=0.0993 ms extra=0.25 MiB free_before=22339 MiB 
+fp16 B=1 H=8 N=  256 explicit        ok   median=0.0543 ms extra=2.25 MiB free_before=22339 MiB 
+fp16 B=1 H=8 N=  256 sdpa_math       ok   median=0.1208 ms extra=6.75 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  256 sdpa_efficient  ok   median=0.0236 ms extra=0.25 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  256 sdpa_flash      ok   median=0.0195 ms extra=0.26 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 v1              ok   median=0.4905 ms extra=16.50 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 v2              ok   median=0.1998 ms extra=16.50 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 v3              ok   median=0.2038 ms extra=0.50 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 explicit        ok   median=0.1157 ms extra=8.50 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 sdpa_math       ok   median=0.2519 ms extra=23.00 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 sdpa_efficient  ok   median=0.0399 ms extra=0.50 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N=  512 sdpa_flash      ok   median=0.0297 ms extra=0.52 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 1024 v1              ok   median=1.8657 ms extra=65.00 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 v2              ok   median=0.7024 ms extra=65.00 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 v3              ok   median=0.6605 ms extra=1.00 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 explicit        ok   median=0.4495 ms extra=33.00 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_math       ok   median=1.4848 ms extra=84.01 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_efficient  ok   median=0.0707 ms extra=1.00 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_flash      ok   median=0.0717 ms extra=1.03 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 2048 v1              ok   median=8.1485 ms extra=258.00 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 2048 v2              ok   median=3.0715 ms extra=258.00 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 2048 v3              ok   median=2.1955 ms extra=2.00 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 2048 explicit        ok   median=2.9768 ms extra=130.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_math       ok   median=7.0185 ms extra=320.02 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_efficient  ok   median=0.1828 ms extra=2.00 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_flash      ok   median=0.1454 ms extra=2.06 MiB free_before=22335 MiB 
+fp16 B=1 H=8 N= 4096 v1              ok   median=33.3286 ms extra=1028.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 4096 v2              ok   median=12.0704 ms extra=1028.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 4096 v3              ok   median=8.0717 ms extra=4.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 4096 explicit        ok   median=11.8482 ms extra=516.00 MiB free_before=22299 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_math       ok   median=29.0442 ms extra=1248.03 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_efficient  ok   median=0.5601 ms extra=4.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_flash      ok   median=0.3553 ms extra=4.13 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 v1              ok   median=141.1425 ms extra=4104.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 v2              ok   median=50.2748 ms extra=4104.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 v3              ok   median=31.3830 ms extra=8.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 explicit        ok   median=47.1936 ms extra=2056.00 MiB free_before=22251 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_math       ok   median=113.7157 ms extra=4928.06 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_efficient  ok   median=1.9461 ms extra=8.00 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_flash      ok   median=1.1622 ms extra=8.25 MiB free_before=22315 MiB 
+fp16 B=1 H=8 N=16384 v1              ok   median=550.4302 ms extra=16400.00 MiB free_before=22287 MiB 
+fp16 B=1 H=8 N=16384 v2              ok   median=207.3400 ms extra=16400.00 MiB free_before=22287 MiB 
+fp16 B=1 H=8 N=16384 v3              ok   median=124.2009 ms extra=16.00 MiB free_before=22287 MiB 
+fp16 B=1 H=8 N=16384 explicit        ok   median=189.4528 ms extra=8208.00 MiB free_before=22031 MiB 
+fp16 B=1 H=8 N=16384 sdpa_math       ok   median=470.3058 ms extra=19584.13 MiB free_before=22287 MiB 
+fp16 B=1 H=8 N=16384 sdpa_efficient  ok   median=9.3737 ms extra=16.00 MiB free_before=22287 MiB 
+fp16 B=1 H=8 N=16384 sdpa_flash      ok   median=5.1005 ms extra=16.50 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N=  256 v1              ok   median=1.0742 ms extra=34.00 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  256 v2              ok   median=0.3625 ms extra=34.00 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  256 v3              ok   median=0.3369 ms extra=2.00 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  256 explicit        ok   median=0.2284 ms extra=18.00 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 sdpa_math       ok   median=0.6083 ms extra=52.27 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  256 sdpa_efficient  ok   median=0.0543 ms extra=2.00 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  256 sdpa_flash      ok   median=0.0707 ms extra=2.06 MiB free_before=22335 MiB 
+fp16 B=4 H=16 N=  512 v1              ok   median=4.1851 ms extra=132.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N=  512 v2              ok   median=1.4889 ms extra=132.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N=  512 v3              ok   median=1.1479 ms extra=4.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N=  512 explicit        ok   median=1.0844 ms extra=68.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 sdpa_math       ok   median=3.6434 ms extra=177.03 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N=  512 sdpa_efficient  ok   median=0.1055 ms extra=4.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N=  512 sdpa_flash      ok   median=0.1249 ms extra=4.13 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 v1              ok   median=16.7752 ms extra=520.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 v2              ok   median=5.9945 ms extra=520.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 v3              ok   median=4.2240 ms extra=8.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 explicit        ok   median=5.8870 ms extra=264.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_math       ok   median=13.8455 ms extra=644.06 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_efficient  ok   median=0.2980 ms extra=8.00 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_flash      ok   median=0.2314 ms extra=8.25 MiB free_before=22315 MiB 
+fp16 B=4 H=16 N= 2048 v1              ok   median=68.0750 ms extra=2064.00 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 v2              ok   median=23.2259 ms extra=2064.00 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 v3              ok   median=16.1756 ms extra=16.00 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 explicit        ok   median=22.8152 ms extra=1040.00 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_math       ok   median=55.5059 ms extra=2448.13 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_efficient  ok   median=1.2298 ms extra=16.00 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_flash      ok   median=0.7537 ms extra=16.50 MiB free_before=22287 MiB 
+fp16 B=4 H=16 N= 4096 v1              ok   median=276.6495 ms extra=8224.00 MiB free_before=22239 MiB 
+fp16 B=4 H=16 N= 4096 v2              ok   median=93.7042 ms extra=8224.00 MiB free_before=22239 MiB 
+fp16 B=4 H=16 N= 4096 v3              ok   median=62.5521 ms extra=32.00 MiB free_before=22239 MiB 
+fp16 B=4 H=16 N= 4096 explicit        ok   median=92.3438 ms extra=4128.00 MiB free_before=22223 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_math       ok   median=225.2907 ms extra=9536.25 MiB free_before=22239 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_efficient  ok   median=4.5788 ms extra=32.00 MiB free_before=22239 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_flash      ok   median=2.7290 ms extra=33.00 MiB free_before=22239 MiB 
+    OOM at stage=memory attempt=1 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 v1              oom  median= ms extra= MiB free_before=22143 MiB memory
+    OOM at stage=memory attempt=1 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 v2              oom  median= ms extra= MiB free_before=22143 MiB memory
+fp16 B=4 H=16 N= 8192 v3              ok   median=252.9475 ms extra=64.00 MiB free_before=22143 MiB 
+fp16 B=4 H=16 N= 8192 explicit        ok   median=378.8406 ms extra=16448.00 MiB free_before=22079 MiB 
+    OOM at stage=memory attempt=1 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 4.87 GiB is free. Including non-PyTorch memory, this process h
+    OOM at stage=memory attempt=2 free_before=22143 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 4.87 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 sdpa_math       oom  median= ms extra= MiB free_before=22143 MiB memory
+fp16 B=4 H=16 N= 8192 sdpa_efficient  ok   median=18.5236 ms extra=64.00 MiB free_before=22143 MiB 
+fp16 B=4 H=16 N= 8192 sdpa_flash      ok   median=10.0460 ms extra=66.00 MiB free_before=22143 MiB 
+    OOM at stage=memory attempt=1 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.44 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.44 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 v1              oom  median= ms extra= MiB free_before=21951 MiB memory
+    OOM at stage=memory attempt=1 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.44 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.44 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 v2              oom  median= ms extra= MiB free_before=21951 MiB memory
+fp16 B=4 H=16 N=16384 v3              ok   median=990.6473 ms extra=128.00 MiB free_before=21951 MiB 
+    OOM at stage=memory attempt=1 free_before=21695 MiB: CUDA out of memory. Tried to allocate 32.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.19 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21695 MiB: CUDA out of memory. Tried to allocate 32.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.19 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 explicit        oom  median= ms extra= MiB free_before=21695 MiB memory
+    OOM at stage=memory attempt=1 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.19 GiB is free. Including non-PyTorch memory, this process 
+    OOM at stage=memory attempt=2 free_before=21951 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.19 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 sdpa_math       oom  median= ms extra= MiB free_before=21951 MiB memory
+fp16 B=4 H=16 N=16384 sdpa_efficient  ok   median=67.1928 ms extra=128.00 MiB free_before=21951 MiB 
+fp16 B=4 H=16 N=16384 sdpa_flash      ok   median=38.5797 ms extra=132.00 MiB free_before=21951 MiB 

@@ -1,0 +1,6 @@
+model,dtype,implementation,B,N,median_ms,p10_ms,p90_ms,kernel_ms,wrapper_ms,other_ms,extra_mib,status
+pythia-70m,fp16,eager,1,512,8.2097,8.1061,8.5802,,,,58.62,ok
+pythia-70m,fp16,sdpa,1,512,7.1028,6.9311,7.2612,,,,50.50,ok
+pythia-70m,fp16,custom_causal_v1,1,512,7.0663,7.0136,7.3113,3.0483,0.4230,3.5950,50.50,ok
+pythia-70m,fp16,custom_causal_v2,1,512,6.8791,6.8457,7.7140,1.2980,0.4062,5.1748,50.50,ok
+pythia-70m,fp16,custom_causal_v3,1,512,6.7971,6.7821,7.0753,1.3798,0.4433,4.9740,50.50,ok

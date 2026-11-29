@@ -1,0 +1,169 @@
+[1/6] c++ -MMD -MF attention_cpu.o.d -DTORCH_EXTENSION_NAME=causal_attention_ext -DTORCH_API_INCLUDE_EXTENSION_H -DPYBIND11_COMPILER_TYPE=\"_gcc\" -DPYBIND11_STDLIB=\"_libstdcpp\" -DPYBIND11_BUILD_ABI=\"_cxxabi1018\" -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.10 -fPIC -std=c++17 -O3 -c /home/sunyibo2027/cuda-attention-gcp/csrc/attention_cpu.cpp -o attention_cpu.o 
+[2/6] c++ -MMD -MF attention_binding.o.d -DTORCH_EXTENSION_NAME=causal_attention_ext -DTORCH_API_INCLUDE_EXTENSION_H -DPYBIND11_COMPILER_TYPE=\"_gcc\" -DPYBIND11_STDLIB=\"_libstdcpp\" -DPYBIND11_BUILD_ABI=\"_cxxabi1018\" -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.10 -fPIC -std=c++17 -O3 -c /home/sunyibo2027/cuda-attention-gcp/csrc/attention_binding.cpp -o attention_binding.o 
+[3/6] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output attention_v2_tiled.cuda.o.d -DTORCH_EXTENSION_NAME=causal_attention_ext -DTORCH_API_INCLUDE_EXTENSION_H -DPYBIND11_COMPILER_TYPE=\"_gcc\" -DPYBIND11_STDLIB=\"_libstdcpp\" -DPYBIND11_BUILD_ABI=\"_cxxabi1018\" -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.10 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_89,code=sm_89 --compiler-options '-fPIC' -O3 -arch=sm_89 -lineinfo -Xptxas=-v -std=c++17 -c /home/sunyibo2027/cuda-attention-gcp/csrc/attention_v2_tiled.cu -o attention_v2_tiled.cuda.o 
+ptxas info    : 10 bytes gmem, 80 bytes cmem[4]
+ptxas info    : Compiling entry function '_Z26attention_v2_output_kernelI6__halfEvPKfPKT_PS3_i' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v2_output_kernelI6__halfEvPKfPKT_PS3_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12288 bytes smem, 380 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v2_scores_kernelI6__halfEvPKT_S3_Pfif' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v2_scores_kernelI6__halfEvPKT_S3_Pfif
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 1 barriers, 16512 bytes smem, 384 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v2_output_kernelIfEvPKfPKT_PS2_i' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v2_output_kernelIfEvPKfPKT_PS2_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12288 bytes smem, 380 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v2_scores_kernelIfEvPKT_S2_Pfif' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v2_scores_kernelIfEvPKT_S2_Pfif
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 1 barriers, 16512 bytes smem, 384 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z27attention_v2_softmax_kernelPKfPfi' for 'sm_89'
+ptxas info    : Function properties for _Z27attention_v2_softmax_kernelPKfPfi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers, 372 bytes cmem[0]
+[4/6] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output attention_v1_naive.cuda.o.d -DTORCH_EXTENSION_NAME=causal_attention_ext -DTORCH_API_INCLUDE_EXTENSION_H -DPYBIND11_COMPILER_TYPE=\"_gcc\" -DPYBIND11_STDLIB=\"_libstdcpp\" -DPYBIND11_BUILD_ABI=\"_cxxabi1018\" -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.10 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_89,code=sm_89 --compiler-options '-fPIC' -O3 -arch=sm_89 -lineinfo -Xptxas=-v -std=c++17 -c /home/sunyibo2027/cuda-attention-gcp/csrc/attention_v1_naive.cu -o attention_v1_naive.cuda.o 
+ptxas info    : 10 bytes gmem, 80 bytes cmem[4]
+ptxas info    : Compiling entry function '_Z26attention_v1_output_kernelI6__halfEvPKfPKT_PS3_i' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v1_output_kernelI6__halfEvPKfPKT_PS3_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 37 registers, used 0 barriers, 380 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v1_scores_kernelI6__halfEvPKT_S3_Pfif' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v1_scores_kernelI6__halfEvPKT_S3_Pfif
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 37 registers, used 0 barriers, 384 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v1_output_kernelIfEvPKfPKT_PS2_i' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v1_output_kernelIfEvPKfPKT_PS2_i
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 37 registers, used 0 barriers, 380 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z26attention_v1_scores_kernelIfEvPKT_S2_Pfif' for 'sm_89'
+ptxas info    : Function properties for _Z26attention_v1_scores_kernelIfEvPKT_S2_Pfif
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers, 384 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z27attention_v1_softmax_kernelPKfPfi' for 'sm_89'
+ptxas info    : Function properties for _Z27attention_v1_softmax_kernelPKfPfi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem, 372 bytes cmem[0]
+[5/6] /usr/local/cuda/bin/nvcc --generate-dependencies-with-compile --dependency-output attention_v3_fused.cuda.o.d -DTORCH_EXTENSION_NAME=causal_attention_ext -DTORCH_API_INCLUDE_EXTENSION_H -DPYBIND11_COMPILER_TYPE=\"_gcc\" -DPYBIND11_STDLIB=\"_libstdcpp\" -DPYBIND11_BUILD_ABI=\"_cxxabi1018\" -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include -isystem /home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda/include -isystem /usr/include/python3.10 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_89,code=sm_89 --compiler-options '-fPIC' -O3 -arch=sm_89 -lineinfo -Xptxas=-v -std=c++17 -c /home/sunyibo2027/cuda-attention-gcp/csrc/attention_v3_fused.cu -o attention_v3_fused.cuda.o 
+ptxas info    : 10 bytes gmem, 80 bytes cmem[4]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 95 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 78 registers, used 1 barriers, 24896 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi16ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi16ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi16ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi16ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi16ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi16ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 72 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi16ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi16ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi8ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi8ELi32ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 19072 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi8ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi8ELi32ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 71 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi8ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi8ELi16ELb1ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 10560 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi8ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi8ELi16ELb0ELi1ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb1ELb0EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb1ELb0EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb0ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi1ELb0ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 90 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi0ELb1ELb1EEvPKT_S3_S3_PS1_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelI6__halfLi32ELi32ELb0ELi0ELb1ELb1EEvPKT_S3_S3_PS1_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33280 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 95 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 81 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 78 registers, used 1 barriers, 24896 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi16ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi16ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 84 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi16ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi16ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi16ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi16ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 71 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi16ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi16ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi8ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi8ELi32ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 19072 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi8ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi8ELi32ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 71 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi8ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi8ELi16ELb1ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 10560 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi8ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi8ELi16ELb0ELi1ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb1ELb0EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb1ELb0EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb0ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi1ELb0ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 90 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+ptxas info    : Compiling entry function '_Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi0ELb1ELb1EEvPKT_S2_S2_PS0_if' for 'sm_89'
+ptxas info    : Function properties for _Z25attention_v3_fused_kernelIfLi32ELi32ELb0ELi0ELb1ELb1EEvPKT_S2_S2_PS0_if
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 92 registers, used 1 barriers, 33280 bytes smem, 392 bytes cmem[0]
+[6/6] c++ attention_binding.o attention_cpu.o attention_v1_naive.cuda.o attention_v2_tiled.cuda.o attention_v3_fused.cuda.o -shared -L/home/sunyibo2027/.venvs/cuda-attention/lib/python3.10/site-packages/torch/lib -lc10 -lc10_cuda -ltorch_cpu -ltorch_cuda -ltorch -ltorch_python -L/usr/local/cuda/lib64 -lcudart -o causal_attention_ext.so

@@ -1,0 +1,75 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 34%]
+........................................................................ [ 46%]
+........................................................................ [ 57%]
+........................................................................ [ 69%]
+........................................................................ [ 80%]
+...............................................................F...F...F [ 92%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+_____________________ test_t5_large_scores[v1-1000-dtype0] _____________________
+
+version = 'v1', sequence_length = 1000, dtype = torch.float32
+
+    @pytest.mark.parametrize("dtype", DTYPES)
+    @pytest.mark.parametrize("sequence_length", [33, 1000])
+    @pytest.mark.parametrize("version", GPU_VERSIONS)
+    def test_t5_large_scores(version, sequence_length, dtype):
+        query, key, value = random_inputs(1, 8, sequence_length, torch.float32, seed=6)
+        query = (query * 100.0).to(dtype)
+        key = key.to(dtype)
+        value = value.to(dtype)
+        output = causal_attention(query, key, value, version=version)
+        assert torch.isfinite(output).all()
+>       assert max_abs_error(output, reference_attention(query, key, value)) <= TOLERANCE[dtype]
+E       AssertionError: assert 0.0001521877656665005 <= 0.0001
+E        +  where 0.0001521877656665005 = max_abs_error(tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...   [ 5.5809e-02, -5.4538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0'), tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64))
+E        +    where tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64) = reference_attention(tensor([[[[-1.2113e+02,  6.3036e+01, -1.4713e+02,  ..., -1.4347e+02,\n           -6.2841e+00, -5.5952e+01],\n          [...   [-7.0615e+01, -1.6613e+02, -4.8347e+01,  ...,  2.0166e+01,\n            4.9231e+01, -1.2905e+02]]]], device='cuda:0'), tensor([[[[-0.0711, -1.5666, -0.5321,  ...,  0.1250,  0.7743, -0.7531],\n          [-0.3807,  0.0209,  0.1045,  ...,  0..., -0.5699,  0.7085],\n          [-0.6323,  1.6140, -0.0773,  ..., -0.8395,  0.3869, -1.9018]]]],\n       device='cuda:0'), tensor([[[[ 0.4466,  1.0736,  1.3870,  ...,  0.8527, -0.3954, -0.5420],\n          [-0.3170,  0.2334,  0.0538,  ...,  0...,  1.5887, -0.1034],\n          [ 0.0426, -1.2210,  0.2828,  ...,  0.9372,  0.2298, -1.0199]]]],\n       device='cuda:0'))
+
+tests/test_correctness.py:164: AssertionError
+_____________________ test_t5_large_scores[v2-1000-dtype0] _____________________
+
+version = 'v2', sequence_length = 1000, dtype = torch.float32
+
+    @pytest.mark.parametrize("dtype", DTYPES)
+    @pytest.mark.parametrize("sequence_length", [33, 1000])
+    @pytest.mark.parametrize("version", GPU_VERSIONS)
+    def test_t5_large_scores(version, sequence_length, dtype):
+        query, key, value = random_inputs(1, 8, sequence_length, torch.float32, seed=6)
+        query = (query * 100.0).to(dtype)
+        key = key.to(dtype)
+        value = value.to(dtype)
+        output = causal_attention(query, key, value, version=version)
+        assert torch.isfinite(output).all()
+>       assert max_abs_error(output, reference_attention(query, key, value)) <= TOLERANCE[dtype]
+E       AssertionError: assert 0.0001521877656665005 <= 0.0001
+E        +  where 0.0001521877656665005 = max_abs_error(tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...   [ 5.5809e-02, -5.4538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0'), tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64))
+E        +    where tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64) = reference_attention(tensor([[[[-1.2113e+02,  6.3036e+01, -1.4713e+02,  ..., -1.4347e+02,\n           -6.2841e+00, -5.5952e+01],\n          [...   [-7.0615e+01, -1.6613e+02, -4.8347e+01,  ...,  2.0166e+01,\n            4.9231e+01, -1.2905e+02]]]], device='cuda:0'), tensor([[[[-0.0711, -1.5666, -0.5321,  ...,  0.1250,  0.7743, -0.7531],\n          [-0.3807,  0.0209,  0.1045,  ...,  0..., -0.5699,  0.7085],\n          [-0.6323,  1.6140, -0.0773,  ..., -0.8395,  0.3869, -1.9018]]]],\n       device='cuda:0'), tensor([[[[ 0.4466,  1.0736,  1.3870,  ...,  0.8527, -0.3954, -0.5420],\n          [-0.3170,  0.2334,  0.0538,  ...,  0...,  1.5887, -0.1034],\n          [ 0.0426, -1.2210,  0.2828,  ...,  0.9372,  0.2298, -1.0199]]]],\n       device='cuda:0'))
+
+tests/test_correctness.py:164: AssertionError
+_____________________ test_t5_large_scores[v3-1000-dtype0] _____________________
+
+version = 'v3', sequence_length = 1000, dtype = torch.float32
+
+    @pytest.mark.parametrize("dtype", DTYPES)
+    @pytest.mark.parametrize("sequence_length", [33, 1000])
+    @pytest.mark.parametrize("version", GPU_VERSIONS)
+    def test_t5_large_scores(version, sequence_length, dtype):
+        query, key, value = random_inputs(1, 8, sequence_length, torch.float32, seed=6)
+        query = (query * 100.0).to(dtype)
+        key = key.to(dtype)
+        value = value.to(dtype)
+        output = causal_attention(query, key, value, version=version)
+        assert torch.isfinite(output).all()
+>       assert max_abs_error(output, reference_attention(query, key, value)) <= TOLERANCE[dtype]
+E       AssertionError: assert 0.00015206855637694972 <= 0.0001
+E        +  where 0.00015206855637694972 = max_abs_error(tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...   [ 5.5809e-02, -5.4538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0'), tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64))
+E        +    where tensor([[[[ 4.4658e-01,  1.0736e+00,  1.3870e+00,  ...,  8.5274e-01,\n           -3.9543e-01, -5.4204e-01],\n          [...538e-01,  1.1197e+00,  ...,  6.0233e-02,\n            1.3381e+00, -8.8036e-01]]]], device='cuda:0', dtype=torch.float64) = reference_attention(tensor([[[[-1.2113e+02,  6.3036e+01, -1.4713e+02,  ..., -1.4347e+02,\n           -6.2841e+00, -5.5952e+01],\n          [...   [-7.0615e+01, -1.6613e+02, -4.8347e+01,  ...,  2.0166e+01,\n            4.9231e+01, -1.2905e+02]]]], device='cuda:0'), tensor([[[[-0.0711, -1.5666, -0.5321,  ...,  0.1250,  0.7743, -0.7531],\n          [-0.3807,  0.0209,  0.1045,  ...,  0..., -0.5699,  0.7085],\n          [-0.6323,  1.6140, -0.0773,  ..., -0.8395,  0.3869, -1.9018]]]],\n       device='cuda:0'), tensor([[[[ 0.4466,  1.0736,  1.3870,  ...,  0.8527, -0.3954, -0.5420],\n          [-0.3170,  0.2334,  0.0538,  ...,  0...,  1.5887, -0.1034],\n          [ 0.0426, -1.2210,  0.2828,  ...,  0.9372,  0.2298, -1.0199]]]],\n       device='cuda:0'))
+
+tests/test_correctness.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_correctness.py::test_t5_large_scores[v1-1000-dtype0] - Asse...
+FAILED tests/test_correctness.py::test_t5_large_scores[v2-1000-dtype0] - Asse...
+FAILED tests/test_correctness.py::test_t5_large_scores[v3-1000-dtype0] - Asse...
+3 failed, 621 passed in 185.59s (0:03:05)

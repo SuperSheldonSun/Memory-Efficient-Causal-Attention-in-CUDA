@@ -1,0 +1,10 @@
+Sun Nov 29 06:32:51 UTC 2026
+d62f3847bebd5dff434d3a23aa1422dfdc3f7748
+name, driver_version, memory.total [MiB]
+NVIDIA L4, 560.35.03, 23034 MiB
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+Built on Wed_Aug_14_10:10:22_PDT_2024
+Cuda compilation tools, release 12.6, V12.6.68
+Build cuda_12.6.r12.6/compiler.34714021_0
+PyTorch: 2.8.0+cu126 CUDA: 12.6 Transformers: 4.51.3

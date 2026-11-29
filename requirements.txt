@@ -1,0 +1,5 @@
+# torch 使用 Deep Learning VM 镜像自带的 CUDA 12.x 版本，这里不重复安装
+transformers==4.51.3
+pytest
+pandas
+matplotlib

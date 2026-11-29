@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+*.so
+*.o
+.DS_Store
+# nsys stats 生成的中间数据库
+*.sqlite

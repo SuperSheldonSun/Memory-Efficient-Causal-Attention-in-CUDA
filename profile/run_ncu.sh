@@ -24,10 +24,8 @@ fi
 NCU_BINARY="$(command -v ncu)"
 PYTHON_BINARY="$(command -v python)"
 
-# 先编译好扩展，避免 ncu 期间触发 JIT 编译（sudo 下也复用同一个编译缓存）
+# 先编译好扩展，避免 ncu 期间触发 JIT 编译（sudo 时传入同一个 HOME，复用同一个编译缓存）
 "${PYTHON_BINARY}" -c "import causal_attention"
-TORCH_EXTENSIONS_DIR="${TORCH_EXTENSIONS_DIR:-${HOME}/.cache/torch_extensions}"
-export TORCH_EXTENSIONS_DIR
 
 # 检查性能计数器权限：用一个很小的 V3 调用试采一个指标
 check_permission() {
@@ -38,7 +36,10 @@ check_output="$(check_permission)"
 if echo "${check_output}" | grep -q "ERR_NVGPUCTRPERM"; then
   if [ -z "${NCU_PREFIX}" ] && sudo -n true 2>/dev/null; then
     echo "ncu has no permission to GPU performance counters, retrying with sudo"
-    NCU_PREFIX="sudo -E env PATH=${PATH} HOME=${HOME} TORCH_EXTENSIONS_DIR=${TORCH_EXTENSIONS_DIR}"
+    NCU_PREFIX="sudo -E env PATH=${PATH} HOME=${HOME}"
+    if [ -n "${TORCH_EXTENSIONS_DIR:-}" ]; then
+      NCU_PREFIX="${NCU_PREFIX} TORCH_EXTENSIONS_DIR=${TORCH_EXTENSIONS_DIR}"
+    fi
     check_output="$(check_permission)"
   fi
 fi

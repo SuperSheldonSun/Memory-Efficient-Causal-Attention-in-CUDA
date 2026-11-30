@@ -74,7 +74,7 @@ We implement the forward pass of (\ref{eq:attn}) with the following fixed scope:
 \item Is the result accurate enough to replace attention in a real model?
 \end{enumerate}
 
-\textbf{Hardware and software.} One NVIDIA L4 (Ada Lovelace, sm\_89, 58 SMs, 24\,GB GDDR6, about 300\,GB/s, 48\,MB L2, up to 100\,KB shared memory per SM, about 30\,TFLOP/s FP32) on a Google Cloud \texttt{g2-standard-4} VM; driver 560.35.03, CUDA 12.6, PyTorch 2.8.0, Transformers 4.51.3. Kernels are compiled through \texttt{torch.utils.cpp\_extension} with \texttt{-O3 -arch=sm\_89}; the CPU baseline is compiled with \texttt{-O3}.
+\textbf{Hardware and software.} One NVIDIA L4 (Ada Lovelace, sm\_89, 58 SMs, 48\,MB L2, up to 100\,KB shared memory per SM). NVIDIA's datasheet~\cite{l4datasheet} lists 24\,GB GDDR6, 300\,GB/s memory bandwidth, 30.3\,TFLOP/s FP32 and 242\,TFLOP/s FP16 tensor-core throughput with sparsity (121\,TFLOP/s dense), at 72\,W. The GPU runs on a Google Cloud \texttt{g2-standard-4} VM; driver 560.35.03, CUDA 12.6, PyTorch 2.8.0, Transformers 4.51.3. Kernels are compiled through \texttt{torch.utils.cpp\_extension} with \texttt{-O3 -arch=sm\_89}; the CPU baseline is compiled with \texttt{-O3}.
 
 %======================================================================
 \section{Implementation}
@@ -401,20 +401,21 @@ SDPA & \texttt{flash\_fwd\_kernel} & 15.9 & 15.9 \\
 \section{Discussion}
 
 \subsection{Discussion of results}
-The results support the three hypotheses we started with. (i) Extra memory is $O(N^2)$ for V1/V2 and $O(N)$ for V3, matching the analytical formula to within the allocator's rounding; this alone is what lets V3 handle $N\ge8192$ at $B{=}4,H{=}16$. (ii) V2's gain over V1 comes from reusing $Q/K$ and $P/V$ in shared memory and skipping upper-triangle tiles (V1 scores kernel $426\to66$\,ms under ncu). (iii) V3's gain over V2 comes from not writing and re-reading 11\,GiB of $S/P$ and from one launch instead of three. The gain is smaller than the $38\times$ traffic reduction suggests, because V3 becomes compute/shared-memory bound: each warp handles one query row at a time and performs a 64-term dot product per lane from shared memory, then a 32-step weighted sum per output dimension, so every FMA needs about one shared-memory load. At $\approx$2.1\,TFLOP/s V3 uses about 7\% of the L4's FP32 peak.
+The results support the three hypotheses we started with. (i) Extra memory is $O(N^2)$ for V1/V2 and $O(N)$ for V3, matching the analytical formula to within the allocator's rounding; this alone is what lets V3 handle $N\ge8192$ at $B{=}4,H{=}16$. (ii) V2's gain over V1 comes from reusing $Q/K$ and $P/V$ in shared memory and skipping upper-triangle tiles (V1 scores kernel $426\to66$\,ms under ncu). (iii) V3's gain over V2 comes from not writing and re-reading 11\,GiB of $S/P$ and from one launch instead of three. The gain is smaller than the $38\times$ traffic reduction suggests, because V3 becomes compute/shared-memory bound: each warp handles one query row at a time and performs a 64-term dot product per lane from shared memory, then a 32-step weighted sum per output dimension, so every FMA needs about one shared-memory load. At $\approx$2.1\,TFLOP/s V3 uses about 7\% of the L4's 30.3\,TFLOP/s FP32 peak~\cite{l4datasheet}.
 
 \subsection{Comparison with published work}
-FlashAttention~\cite{dao2022} reports 2--4$\times$ speed-up over standard PyTorch attention and linear memory; our V3 is $2.9\times$ faster than the explicit PyTorch implementation in FP32 and reduces extra memory $129\times$, consistent with the paper's claims for the algorithmic idea. In absolute terms, however, PyTorch's FlashAttention-2 backend reaches 50.4\,TFLOP/s in FP16 on the same L4 ($23\times$ faster than V3), and the xFormers-style efficient backend reaches 6.4\,TFLOP/s in FP32 ($3.1\times$ faster). The gap comes from three design choices that these papers make and we did not: tensor-core MMA instructions (FP16 tensor-core peak on L4 is roughly $4\times$ the FP32 SIMT peak); a thread-block-level matrix multiply in which each thread owns a register tile of the output, so that every value loaded from shared memory is reused many times; and, in FlashAttention-2~\cite{dao2023}, minimising non-matmul operations such as rescaling. In short, our project reproduces the memory side of FlashAttention, but not the way it organises the math.
+FlashAttention~\cite{dao2022} reports 2--4$\times$ speed-up over standard PyTorch attention and linear memory; our V3 is $2.9\times$ faster than the explicit PyTorch implementation in FP32 and reduces extra memory $129\times$, consistent with the paper's claims for the algorithmic idea. In absolute terms, however, PyTorch's FlashAttention-2 backend reaches 50.4\,TFLOP/s in FP16 on the same L4 ($23\times$ faster than V3, and about 42\% of the 121\,TFLOP/s dense FP16 tensor-core peak), and the xFormers-style efficient backend reaches 6.4\,TFLOP/s in FP32 ($3.1\times$ faster). The gap comes from three design choices that these papers make and we did not: tensor-core MMA instructions (on the L4 the dense FP16 tensor-core peak, 121\,TFLOP/s, is $4\times$ the 30.3\,TFLOP/s FP32 SIMT peak~\cite{l4datasheet}); a thread-block-level matrix multiply in which each thread owns a register tile of the output, so that every value loaded from shared memory is reused many times; and, in FlashAttention-2~\cite{dao2023}, minimising non-matmul operations such as rescaling. In short, our project reproduces the memory side of FlashAttention, but not the way it organises the math.
 
 \subsection{Problems faced}
 \begin{itemize}
-\item \textbf{NaN from uninitialised tables.} V2 initially produced sporadic NaNs on diagonal tiles because the upper triangle of $P$ was multiplied by 0 instead of being replaced by 0.
-\item \textbf{Partial warp reductions.} With $B_k{=}16$, a 16-lane shuffle gave lanes 16--31 a wrong $m'$ and $\ell'$, corrupting output dims 16--31 and 48--63. All lanes must take part in full-mask reductions.
+\item \textbf{FP32 accuracy with large scores.} Our first complete run failed 3 of 624 tests: in the extreme-score test ($Q\times100$, $N{=}1000$, FP32) all three versions had a maximum error of $1.5\times10^{-4}$, above the $10^{-4}$ tolerance. The cause was the 64-term dot product, summed in one FP32 chain. When the scores are large, a small relative error in a score becomes a large error after $\exp$. We split the sum into four independent FP32 accumulators (one per $d \bmod 4$) and add them at the end. This shortens each rounding chain from 64 to 16 terms and brings the error down to about $6.6\times10^{-5}$. All 624 tests now pass.
 \item \textbf{Register arrays in local memory.} The register-$U$ variant only stays in registers when every index is a compile-time constant; we verified zero spills with \texttt{-Xptxas -v}.
 \item \textbf{False OOM.} The L2-flush buffer fragmented the caching allocator (see Section V-C).
 \item \textbf{FP16 eager reference is NaN.} We wrote a separate FP32 reference for accuracy.
 \item \textbf{Environment.} An automatic kernel upgrade broke the NVIDIA driver on the VM (pinned the previous kernel in GRUB); \texttt{ncu} needed elevated rights for performance counters (\texttt{ERR\_NVGPUCTRPERM}); Spot instances can be pre-empted, so all results were pushed after each run.
 \end{itemize}
+
+Two further pitfalls were identified during design and avoided before they could cause bugs. First, V2 leaves the upper triangle of $P$ uninitialised, so the output kernel must \emph{select} 0 there rather than multiply by 0, because the garbage may be NaN and $\text{NaN}\cdot0=\text{NaN}$. Second, with $B_k{=}16$ only lanes 0--15 hold scores, but a 16-lane shuffle would give lanes 16--31 a wrong $m'$ and $\ell'$ and corrupt output dimensions 16--31 and 48--63, so all reductions use the full 32-lane mask. Both cases are covered by the tail and tile tests.
 
 \subsection{Insights gained}
 \begin{itemize}
@@ -425,8 +426,17 @@ FlashAttention~\cite{dao2022} reports 2--4$\times$ speed-up over standard PyTorc
 \item Profilers change the measurement: \texttt{ncu} times are at locked clocks, and benchmark methodology (L2 flushing, allocator state) can create or hide effects such as the false OOM.
 \end{itemize}
 
-\subsection{Possible improvements}
-(1) Replace the per-row SIMT dot products by warp-level MMA (\texttt{wmma}/\texttt{mma.sync}) on FP16 inputs for both $QK^\top$ and $PV$, which is the main reason for the gap to FlashAttention. (2) Give each thread a register tile of several rows and columns so each shared-memory load feeds several FMAs. (3) Double-buffer $K/V$ tiles with \texttt{cp.async} to overlap loads with compute. (4) For short sequences, split the key dimension across blocks (split-K / Flash-Decoding style) to fill all 58 SMs. (5) Support other head dimensions, padding masks, KV-cache decoding and the backward pass.
+\subsection{Limitations and possible improvements}
+Each weakness in our results points to a concrete next step.
+\begin{itemize}
+\item \textbf{Gap to FlashAttention (4--23$\times$) and slower end-to-end prefill than SDPA.} Replace the per-row SIMT dot products with warp-level MMA (\texttt{wmma}/\texttt{mma.sync}) on FP16 inputs for both $QK^\top$ and $PV$, and give each thread a register tile of several rows and columns so that each shared-memory load feeds several FMAs. Double-buffering $K/V$ tiles with \texttt{cp.async} would also overlap loads with compute.
+\item \textbf{V3 slower than V2 for short sequences ($N\le512$).} Choose the configuration by $N$ (e.g.\ $B_q{=}8$ when there are only a few hundred blocks), or split the key dimension across blocks (split-K, as in Flash-Decoding) and merge the partial $(m,\ell,U)$ states, so that all 58 SMs have work.
+\item \textbf{Low occupancy is fastest, but we have no stall breakdown to prove why.} Read the Warp State Statistics section of the saved reports, and test 8-warp blocks with the same tile sizes to separate the effect of occupancy from that of tile shape.
+\item \textbf{Fast path and reverse schedule show $<0.5\%$ effect.} Re-run them where they should matter: small $BH$ with long $N$ (few waves, so load imbalance is visible) and $B_k{=}16$ (more diagonal tiles). If they still have no effect, remove them to simplify the kernel.
+\item \textbf{ncu times differ from benchmark times.} Profile again with \texttt{--clock-control none} so that ncu durations can be compared directly with the CUDA-event timings.
+\item \textbf{Pythia-70m FP16 error ($\approx$1\%).} Evaluate on a longer and more varied text set, and test keeping the attention output in FP32 for layers 3--5 to confirm that the error comes from the model's large activations and not from the kernels.
+\item \textbf{Scope.} Support other head dimensions, padding masks, KV-cache decoding and the backward pass; extend the CPU baseline beyond $N{=}1024$ and add a multi-threaded CPU version.
+\end{itemize}
 
 %======================================================================
 \section{Conclusion}
@@ -471,6 +481,7 @@ The code, raw results and profiler reports are available at \url{https://github.
 \bibitem{xformers2022} B. Lefaudeux \emph{et al.}, ``xFormers: A modular and hackable Transformer modelling library,'' \url{https://github.com/facebookresearch/xformers}, 2022.
 \bibitem{biderman2023} S. Biderman \emph{et al.}, ``Pythia: A suite for analyzing large language models across training and scaling,'' in \emph{Proc. ICML}, 2023.
 \bibitem{kirk2022} W.-m. W. Hwu, D. B. Kirk, and I. El Hajj, \emph{Programming Massively Parallel Processors: A Hands-on Approach}, 4th ed. Morgan Kaufmann, 2022.
+\bibitem{l4datasheet} NVIDIA, ``NVIDIA L4 Tensor Core GPU: Product specifications,'' \url{https://www.nvidia.com/en-us/data-center/l4/}, accessed Nov. 2026.
 \bibitem{cudaguide} NVIDIA, ``CUDA C++ Programming Guide,'' version 12.6, 2024.
 \end{thebibliography}
 

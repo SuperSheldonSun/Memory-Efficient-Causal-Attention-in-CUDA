@@ -286,7 +286,7 @@ Fig.~\ref{fig:tiles} and Table~\ref{tab:tiles} show the 12-point sweep at $B{=}4
 (2) Larger query tiles help: $B_q{=}32$ is fastest, since each $K/V$ tile loaded from DRAM/L2 is reused by $4\times$ more rows than with $B_q{=}8$.
 (3) Keeping $U$ in registers is consistently 1--4\% faster than shared memory. It removes a shared-memory read-modify-write per row and key tile, and it lowers shared memory per block from 33.4\,KB to 25.2\,KB, which raises the shared-memory block limit from 2 to 3.
 
-Occupancy and speed are \emph{inversely} related here: the fastest configuration (32/32/register, 95 registers/thread) has 25\% achieved occupancy, whereas 8/16/register reaches 66.5\% occupancy but is 70\% slower. For this kernel, instruction efficiency per row matters more than latency hiding by more warps.
+Occupancy and speed are \emph{inversely} related here (Section~V-F explains why with the warp-state data): the fastest configuration (32/32/register, 95 registers/thread) has 25\% achieved occupancy, whereas 8/16/register reaches 66.5\% occupancy but is 70\% slower. For this kernel, instruction efficiency per row matters more than latency hiding by more warps.
 
 \begin{figure*}[t]
 \centering
@@ -335,7 +335,7 @@ Fig.~\ref{fig:ablation} shows the three ablations on the 32/32/shared configurat
 \end{figure*}
 
 \subsection{Profiling with Nsight Compute}
-We captured all V1/V2 kernels, the 12 V3 configurations and 3 ablations with \texttt{ncu --set full} at $B{=}4,H{=}16,N{=}4096$ for both dtypes (34 reports). Fig.~\ref{fig:ncu} and Table~\ref{tab:ncu} summarise the per-kernel data. Note that \texttt{ncu} locks clocks to base frequency and replays kernels, so its durations are about $2\times$ the benchmark numbers and should be compared only with each other.
+We captured all V1/V2 kernels, the 12 V3 configurations and 3 ablations with \texttt{ncu --set full} at $B{=}4,H{=}16,N{=}4096$ for both dtypes (34 reports). Fig.~\ref{fig:ncu} and Table~\ref{tab:ncu} summarise the per-kernel data. Note that \texttt{ncu} locks the clocks to the base frequency (the reports show an SM clock of 799\,MHz, well below the boost clock) and replays kernels, so its durations are about $2\times$ the benchmark numbers and should be compared only with each other. The reports also confirm 58 SMs.
 
 \begin{figure}[t]
 \centering
@@ -367,7 +367,32 @@ V3 & fused   & 139.0 & 0.23 & 0.07 & 92 & 16.7 \\
 
 \textbf{V1.} The scores kernel takes 77\% of V1's time although it writes only 5.3\,GiB: each thread reads a full 64-element row of $Q$ and of $K$ from global memory, so every output costs $2\cdot64$ global loads and the only reuse comes from the L1/L2 caches. It writes the full $N^2$ table including the masked upper triangle.
 \textbf{V2.} Tiling cuts the scores kernel by $6.5\times$ and halves the DRAM writes (upper-triangle tiles are skipped). The remaining 11.5\,GiB of DRAM traffic, mostly $S$ and $P$ being written and read again, is what V3 removes.
-\textbf{V3.} DRAM traffic falls to 0.3\,GiB ($38\times$ less than V2): $Q$, $K$, $V$ and $O$ are 64\,MiB each, and repeated $K/V$ tile reads are mostly served by the 48\,MB L2. The kernel is therefore no longer DRAM-bound; it is limited by shared-memory traffic and FP32 instruction issue in the per-row loop ($3.0\times10^9$ shared-load wavefronts), at low occupancy (2 blocks of 4 warps per SM). The full warp-state breakdown is stored in the \texttt{.ncu-rep} files in the repository.
+\textbf{V3.} DRAM traffic falls to 0.3\,GiB ($38\times$ less than V2): $Q$, $K$, $V$ and $O$ are 64\,MiB each, and repeated $K/V$ tile reads are mostly served by the 48\,MB L2. The kernel is therefore no longer DRAM-bound; it is limited by shared-memory traffic and FP32 instruction issue in the per-row loop ($3.0\times10^9$ shared-load wavefronts), at low occupancy (2 blocks of 4 warps per SM).
+
+\textbf{V3 warp states.} Table~\ref{tab:stall} shows the Warp State Statistics of the fastest configuration (32/32/register, FP32). A warp needs 9.2 cycles on average between two issued instructions. The two largest stall reasons are \emph{MIO throttle} ($\approx$2.7 cycles) and \emph{short scoreboard} ($\approx$2.6 cycles). Both point to the shared-memory pipe: MIO throttle means the queue of shared-memory instructions is full, and short scoreboard means a warp waits for the result of a shared-memory load. \emph{Long scoreboard}, which is the wait for global memory, is only $\approx$0.25 cycles. So the kernel is not waiting for DRAM; it issues too many shared-memory loads per FMA. This also explains why low occupancy is not the problem: more resident warps would add more requests to the same saturated shared-memory pipe. Almost all lanes are active (31.9 of 32 threads per warp), so branch divergence is not an issue either.
+
+\begin{table}[t]
+\caption{Nsight Compute warp states for V3 (32/32/register, FP32, $B{=}4,H{=}16,N{=}4096$), cycles per issued instruction}
+\label{tab:stall}
+\centering
+\begin{tabular}{lr}
+\toprule
+Warp state & cycles \\
+\midrule
+Stall MIO throttle (shared-memory queue full) & $\approx$2.7 \\
+Stall short scoreboard (waiting for shared memory) & $\approx$2.6 \\
+Stall wait (fixed-latency dependency) & $\approx$1.6 \\
+Selected (issuing) & 1.0 \\
+Stall not selected & $\approx$0.5 \\
+Stall barrier & $\approx$0.25 \\
+Stall long scoreboard (waiting for global memory) & $\approx$0.25 \\
+\midrule
+Total warp cycles per issued instruction & 9.20 \\
+Avg.\ active threads per warp & 31.9 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Values other than the totals are read from the Nsight Compute bar chart and rounded.}
+\end{table}
 
 \subsection{Profiling with Nsight Systems}
 Nsight Systems traces with NVTX ranges confirm that each V1/V2 call launches three kernels back to back on one stream with no host synchronisation, while V3 launches a single kernel. Table~\ref{tab:nsys} lists the per-call GPU time of the attention kernels inside a Pythia-70m prefill (FP16, $B{=}1$, $N{=}512$, 6 layers $\times$ 15 iterations). At this short length V3 (194\,$\mu$s) is \emph{slower} than V2 (170\,$\mu$s) because only $16\cdot8=128$ blocks are launched, while FlashAttention needs 16\,$\mu$s. For a 410m model at $N{=}2048$ (Fig.~\ref{fig:pythia}), however, the attention kernel dominates prefill: it is 77\% of V3's 145\,ms and 93\% of V1's 439\,ms. The wrapper (contiguity copies, checks, transpose) costs only about 1.2\,ms per forward.
@@ -421,7 +446,7 @@ Two further pitfalls were identified during design and avoided before they could
 \begin{itemize}
 \item Avoiding DRAM traffic is necessary but not sufficient: once the tables are gone, the kernel's inner loop and the shared-memory access pattern decide the speed.
 \item A single padding column was worth more (39\% latency) than any tile-size choice within a key tile size, and it is invisible without Nsight Compute's bank-conflict counters.
-\item Higher occupancy did not mean higher speed; tiles that keep all 32 lanes busy and reuse each $K/V$ tile across more rows win even at 17--25\% occupancy.
+\item Higher occupancy did not mean higher speed; tiles that keep all 32 lanes busy and reuse each $K/V$ tile across more rows win even at 17--25\% occupancy. The warp-state data shows why: the warps wait for the shared-memory pipe, and more warps would only queue more requests on it.
 \item Registers are the fastest private memory but must be used with static indexing; moving $U$ to registers also frees shared memory for an extra resident block.
 \item Profilers change the measurement: \texttt{ncu} times are at locked clocks, and benchmark methodology (L2 flushing, allocator state) can create or hide effects such as the false OOM.
 \end{itemize}
@@ -431,7 +456,7 @@ Each weakness in our results points to a concrete next step.
 \begin{itemize}
 \item \textbf{Gap to FlashAttention (4--23$\times$) and slower end-to-end prefill than SDPA.} Replace the per-row SIMT dot products with warp-level MMA (\texttt{wmma}/\texttt{mma.sync}) on FP16 inputs for both $QK^\top$ and $PV$, and give each thread a register tile of several rows and columns so that each shared-memory load feeds several FMAs. Double-buffering $K/V$ tiles with \texttt{cp.async} would also overlap loads with compute.
 \item \textbf{V3 slower than V2 for short sequences ($N\le512$).} Choose the configuration by $N$ (e.g.\ $B_q{=}8$ when there are only a few hundred blocks), or split the key dimension across blocks (split-K, as in Flash-Decoding) and merge the partial $(m,\ell,U)$ states, so that all 58 SMs have work.
-\item \textbf{Low occupancy is fastest, but we have no stall breakdown to prove why.} Read the Warp State Statistics section of the saved reports, and test 8-warp blocks with the same tile sizes to separate the effect of occupancy from that of tile shape.
+\item \textbf{Shared-memory pipe is the bottleneck (MIO throttle and short scoreboard stalls).} Load $K$ and $V$ as \texttt{float4} so that one instruction moves four values, keep the query row in registers instead of re-reading it from shared memory, and use the register tiling above so that each loaded value feeds several FMAs. Testing 8-warp blocks with the same tile sizes would also separate the effect of occupancy from that of tile shape.
 \item \textbf{Fast path and reverse schedule show $<0.5\%$ effect.} Re-run them where they should matter: small $BH$ with long $N$ (few waves, so load imbalance is visible) and $B_k{=}16$ (more diagonal tiles). If they still have no effect, remove them to simplify the kernel.
 \item \textbf{ncu times differ from benchmark times.} Profile again with \texttt{--clock-control none} so that ncu durations can be compared directly with the CUDA-event timings.
 \item \textbf{Pythia-70m FP16 error ($\approx$1\%).} Evaluate on a longer and more varied text set, and test keeping the attention output in FP32 for layers 3--5 to confirm that the error comes from the model's large activations and not from the kernels.

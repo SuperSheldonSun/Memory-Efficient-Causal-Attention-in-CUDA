@@ -1,0 +1,286 @@
+fp32 B=1 H=8 N=  256 v1              ok   median=0.1485 ms extra=4.50 MiB free_before=22397 MiB 
+fp32 B=1 H=8 N=  256 v2              ok   median=0.0778 ms extra=4.50 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 v3              ok   median=0.1004 ms extra=0.50 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 explicit        ok   median=0.0886 ms extra=12.62 MiB free_before=22369 MiB 
+fp32 B=1 H=8 N=  256 sdpa_math       ok   median=0.1055 ms extra=5.25 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  256 sdpa_efficient  ok   median=0.0522 ms extra=0.50 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N=  256 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N=  512 v1              ok   median=0.4884 ms extra=17.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 v2              ok   median=0.1792 ms extra=17.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 v3              ok   median=0.2038 ms extra=1.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 explicit        ok   median=0.2417 ms extra=17.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 sdpa_math       ok   median=0.2396 ms extra=20.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 sdpa_efficient  ok   median=0.1055 ms extra=1.00 MiB free_before=22335 MiB 
+fp32 B=1 H=8 N=  512 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 1024 v1              ok   median=1.8668 ms extra=66.00 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 v2              ok   median=0.6154 ms extra=66.00 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 v3              ok   median=0.6661 ms extra=2.00 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 explicit        ok   median=1.1950 ms extra=66.00 MiB free_before=22337 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_math       ok   median=1.3875 ms extra=78.01 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_efficient  ok   median=0.2330 ms extra=2.00 MiB free_before=22339 MiB 
+fp32 B=1 H=8 N= 1024 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 2048 v1              ok   median=8.2043 ms extra=260.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 v2              ok   median=2.7141 ms extra=260.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 v3              ok   median=2.2497 ms extra=4.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 explicit        ok   median=6.2669 ms extra=260.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_math       ok   median=6.0969 ms extra=308.02 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_efficient  ok   median=0.8233 ms extra=4.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 2048 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 4096 v1              ok   median=33.5918 ms extra=1032.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 4096 v2              ok   median=10.6542 ms extra=1032.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 4096 v3              ok   median=8.2806 ms extra=8.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 4096 explicit        ok   median=24.4342 ms extra=1032.00 MiB free_before=22303 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_math       ok   median=25.5171 ms extra=1224.03 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_efficient  ok   median=2.8554 ms extra=8.00 MiB free_before=22319 MiB 
+fp32 B=1 H=8 N= 4096 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N= 8192 v1              ok   median=142.6381 ms extra=4112.00 MiB free_before=22291 MiB 
+fp32 B=1 H=8 N= 8192 v2              ok   median=44.9464 ms extra=4112.00 MiB free_before=22291 MiB 
+fp32 B=1 H=8 N= 8192 v3              ok   median=32.3036 ms extra=16.00 MiB free_before=22291 MiB 
+fp32 B=1 H=8 N= 8192 explicit        ok   median=95.5981 ms extra=4112.00 MiB free_before=22227 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_math       ok   median=99.6577 ms extra=4880.06 MiB free_before=22291 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_efficient  ok   median=10.9409 ms extra=16.00 MiB free_before=22291 MiB 
+fp32 B=1 H=8 N= 8192 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=1 H=8 N=16384 v1              ok   median=565.8440 ms extra=16416.00 MiB free_before=22243 MiB 
+fp32 B=1 H=8 N=16384 v2              ok   median=186.7996 ms extra=16416.00 MiB free_before=22243 MiB 
+fp32 B=1 H=8 N=16384 v3              ok   median=133.8184 ms extra=32.00 MiB free_before=22243 MiB 
+fp32 B=1 H=8 N=16384 explicit        ok   median=416.4096 ms extra=16416.00 MiB free_before=21987 MiB 
+fp32 B=1 H=8 N=16384 sdpa_math       ok   median=425.0911 ms extra=19488.13 MiB free_before=22243 MiB 
+fp32 B=1 H=8 N=16384 sdpa_efficient  ok   median=43.4207 ms extra=32.00 MiB free_before=22243 MiB 
+fp32 B=1 H=8 N=16384 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N=  256 v1              ok   median=1.1218 ms extra=36.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 v2              ok   median=0.3328 ms extra=36.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 v3              ok   median=0.3594 ms extra=4.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 explicit        ok   median=0.4987 ms extra=36.00 MiB free_before=22317 MiB 
+fp32 B=4 H=16 N=  256 sdpa_math       ok   median=0.5396 ms extra=40.27 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 sdpa_efficient  ok   median=0.1546 ms extra=4.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  256 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N=  512 v1              ok   median=4.3694 ms extra=136.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 v2              ok   median=1.3926 ms extra=136.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 v3              ok   median=1.2329 ms extra=8.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 explicit        ok   median=3.2471 ms extra=136.00 MiB free_before=22317 MiB 
+fp32 B=4 H=16 N=  512 sdpa_math       ok   median=3.0321 ms extra=153.03 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 sdpa_efficient  ok   median=0.4372 ms extra=8.00 MiB free_before=22319 MiB 
+fp32 B=4 H=16 N=  512 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 1024 v1              ok   median=17.5278 ms extra=528.00 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 v2              ok   median=5.3888 ms extra=528.00 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 v3              ok   median=4.5691 ms extra=16.00 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 explicit        ok   median=12.1590 ms extra=528.00 MiB free_before=22289 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_math       ok   median=11.8149 ms extra=596.06 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_efficient  ok   median=1.5570 ms extra=16.00 MiB free_before=22291 MiB 
+fp32 B=4 H=16 N= 1024 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 2048 v1              ok   median=71.5945 ms extra=2080.00 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 v2              ok   median=20.8425 ms extra=2080.00 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 v3              ok   median=17.4572 ms extra=32.00 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 explicit        ok   median=47.5382 ms extra=2080.00 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_math       ok   median=47.9944 ms extra=2352.13 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_efficient  ok   median=5.7646 ms extra=32.00 MiB free_before=22243 MiB 
+fp32 B=4 H=16 N= 2048 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp32 B=4 H=16 N= 4096 v1              ok   median=281.6686 ms extra=8256.00 MiB free_before=22147 MiB 
+fp32 B=4 H=16 N= 4096 v2              ok   median=83.9245 ms extra=8256.00 MiB free_before=22147 MiB 
+fp32 B=4 H=16 N= 4096 v3              ok   median=67.3659 ms extra=64.00 MiB free_before=22147 MiB 
+fp32 B=4 H=16 N= 4096 explicit        ok   median=193.6164 ms extra=8256.00 MiB free_before=22131 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_math       ok   median=199.4870 ms extra=9344.25 MiB free_before=22147 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_efficient  ok   median=21.8798 ms extra=64.00 MiB free_before=22147 MiB 
+fp32 B=4 H=16 N= 4096 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+[W1206 03:23:58.411549004 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+[W1206 03:23:58.411909765 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:23:58.893693340 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+[W1206 03:23:58.894149400 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 v1              oom  median= ms extra= MiB free_before=21955 MiB memory
+[W1206 03:23:59.328828722 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+[W1206 03:23:59.329450987 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:23:59.763731342 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+[W1206 03:23:59.764147115 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5841747968, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.44 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 v2              oom  median= ms extra= MiB free_before=21955 MiB memory
+fp32 B=4 H=16 N= 8192 v3              ok   median=270.3181 ms extra=128.00 MiB free_before=21955 MiB 
+[W1206 03:24:13.902987753 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5774639104, total: 23690805248).
+[W1206 03:24:13.903377343 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5774639104, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21891 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.38 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:24:14.388914427 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5774639104, total: 23690805248).
+[W1206 03:24:14.389423775 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5774639104, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21891 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.38 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 explicit        oom  median= ms extra= MiB free_before=21891 MiB memory
+[W1206 03:24:14.877844353 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5168562176, total: 23690805248).
+[W1206 03:24:14.205401851 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5439094784, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.07 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:24:15.641857519 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5168562176, total: 23690805248).
+[W1206 03:24:15.970367676 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5439094784, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21955 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.07 GiB is free. Including non-PyTorch memory, this process h
+fp32 B=4 H=16 N= 8192 sdpa_math       oom  median= ms extra= MiB free_before=21955 MiB memory
+fp32 B=4 H=16 N= 8192 sdpa_efficient  ok   median=84.1108 ms extra=128.00 MiB free_before=21955 MiB 
+fp32 B=4 H=16 N= 8192 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+[W1206 03:24:20.783934095 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+[W1206 03:24:20.784875855 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:24:20.892236568 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+[W1206 03:24:20.893219646 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 v1              oom  median= ms extra= MiB free_before=21571 MiB memory
+[W1206 03:24:20.092202588 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+[W1206 03:24:20.093199436 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:24:20.199460422 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+[W1206 03:24:20.200468862 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22618963968, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.07 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 v2              oom  median= ms extra= MiB free_before=21571 MiB memory
+fp32 B=4 H=16 N=16384 v3              ok   median=1052.8093 ms extra=256.00 MiB free_before=21571 MiB 
+[W1206 03:25:14.024606889 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22350528512, total: 23690805248).
+[W1206 03:25:14.025573873 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22350528512, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21315 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 20.82 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:25:14.103643680 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22350528512, total: 23690805248).
+[W1206 03:25:14.104523388 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 22350528512, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21315 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 20.82 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 explicit        oom  median= ms extra= MiB free_before=21315 MiB memory
+[W1206 03:25:14.257395070 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20737818624, total: 23690805248).
+[W1206 03:25:15.275870758 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 21008351232, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.57 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:25:15.365363598 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20737818624, total: 23690805248).
+[W1206 03:25:15.383806407 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 21008351232, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21571 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.57 GiB is free. Including non-PyTorch memory, this process 
+fp32 B=4 H=16 N=16384 sdpa_math       oom  median= ms extra= MiB free_before=21571 MiB memory
+fp32 B=4 H=16 N=16384 sdpa_efficient  ok   median=327.5192 ms extra=256.00 MiB free_before=21571 MiB 
+fp32 B=4 H=16 N=16384 sdpa_flash      n/a  median= ms extra= MiB free_before= MiB 
+fp16 B=1 H=8 N=  256 v1              ok   median=0.1536 ms extra=4.25 MiB free_before=22337 MiB 
+fp16 B=1 H=8 N=  256 v2              ok   median=0.0799 ms extra=4.25 MiB free_before=22337 MiB 
+fp16 B=1 H=8 N=  256 v3              ok   median=0.0983 ms extra=0.25 MiB free_before=22337 MiB 
+fp16 B=1 H=8 N=  256 explicit        ok   median=0.0522 ms extra=2.25 MiB free_before=22337 MiB 
+fp16 B=1 H=8 N=  256 sdpa_math       ok   median=0.1229 ms extra=6.75 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  256 sdpa_efficient  ok   median=0.0266 ms extra=0.25 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  256 sdpa_flash      ok   median=0.0195 ms extra=0.26 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 v1              ok   median=0.5028 ms extra=16.50 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 v2              ok   median=0.1925 ms extra=16.50 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 v3              ok   median=0.2028 ms extra=0.50 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 explicit        ok   median=0.1167 ms extra=8.50 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 sdpa_math       ok   median=0.2601 ms extra=23.00 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 sdpa_efficient  ok   median=0.0430 ms extra=0.50 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N=  512 sdpa_flash      ok   median=0.0287 ms extra=0.52 MiB free_before=22331 MiB 
+fp16 B=1 H=8 N= 1024 v1              ok   median=1.9108 ms extra=65.00 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 v2              ok   median=0.6410 ms extra=65.00 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 v3              ok   median=0.6610 ms extra=1.00 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 explicit        ok   median=0.4516 ms extra=33.00 MiB free_before=22327 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_math       ok   median=1.4950 ms extra=84.01 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_efficient  ok   median=0.0727 ms extra=1.00 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 1024 sdpa_flash      ok   median=0.0686 ms extra=1.03 MiB free_before=22329 MiB 
+fp16 B=1 H=8 N= 2048 v1              ok   median=8.3702 ms extra=258.00 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 2048 v2              ok   median=2.7110 ms extra=258.00 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 2048 v3              ok   median=2.2282 ms extra=2.00 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 2048 explicit        ok   median=2.9860 ms extra=130.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_math       ok   median=7.0523 ms extra=320.02 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_efficient  ok   median=0.1915 ms extra=2.00 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 2048 sdpa_flash      ok   median=0.1485 ms extra=2.06 MiB free_before=22333 MiB 
+fp16 B=1 H=8 N= 4096 v1              ok   median=34.0516 ms extra=1028.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 4096 v2              ok   median=10.7085 ms extra=1028.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 4096 v3              ok   median=8.2089 ms extra=4.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 4096 explicit        ok   median=11.9347 ms extra=516.00 MiB free_before=22297 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_math       ok   median=29.1722 ms extra=1248.03 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_efficient  ok   median=0.5734 ms extra=4.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 4096 sdpa_flash      ok   median=0.3574 ms extra=4.13 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 v1              ok   median=145.2493 ms extra=4104.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 v2              ok   median=45.1082 ms extra=4104.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 v3              ok   median=31.5540 ms extra=8.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 explicit        ok   median=47.2161 ms extra=2056.00 MiB free_before=22249 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_math       ok   median=113.8534 ms extra=4928.06 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_efficient  ok   median=2.1151 ms extra=8.00 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N= 8192 sdpa_flash      ok   median=1.1571 ms extra=8.25 MiB free_before=22313 MiB 
+fp16 B=1 H=8 N=16384 v1              ok   median=560.2079 ms extra=16400.00 MiB free_before=22285 MiB 
+fp16 B=1 H=8 N=16384 v2              ok   median=184.6717 ms extra=16400.00 MiB free_before=22285 MiB 
+fp16 B=1 H=8 N=16384 v3              ok   median=125.5797 ms extra=16.00 MiB free_before=22285 MiB 
+fp16 B=1 H=8 N=16384 explicit        ok   median=189.6202 ms extra=8208.00 MiB free_before=22029 MiB 
+fp16 B=1 H=8 N=16384 sdpa_math       ok   median=479.4214 ms extra=19584.13 MiB free_before=22285 MiB 
+fp16 B=1 H=8 N=16384 sdpa_efficient  ok   median=9.4976 ms extra=16.00 MiB free_before=22285 MiB 
+fp16 B=1 H=8 N=16384 sdpa_flash      ok   median=5.2803 ms extra=16.50 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N=  256 v1              ok   median=1.0947 ms extra=34.00 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 v2              ok   median=0.3302 ms extra=34.00 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 v3              ok   median=0.3359 ms extra=2.00 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 explicit        ok   median=0.2304 ms extra=18.00 MiB free_before=22331 MiB 
+fp16 B=4 H=16 N=  256 sdpa_math       ok   median=0.6195 ms extra=52.27 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 sdpa_efficient  ok   median=0.0573 ms extra=2.00 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  256 sdpa_flash      ok   median=0.0717 ms extra=2.06 MiB free_before=22333 MiB 
+fp16 B=4 H=16 N=  512 v1              ok   median=4.2732 ms extra=132.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 v2              ok   median=1.3271 ms extra=132.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 v3              ok   median=1.1551 ms extra=4.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 explicit        ok   median=1.1008 ms extra=68.00 MiB free_before=22311 MiB 
+fp16 B=4 H=16 N=  512 sdpa_math       ok   median=3.6557 ms extra=177.03 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 sdpa_efficient  ok   median=0.1132 ms extra=4.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N=  512 sdpa_flash      ok   median=0.1249 ms extra=4.13 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 v1              ok   median=17.1505 ms extra=520.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 v2              ok   median=5.3202 ms extra=520.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 v3              ok   median=4.2691 ms extra=8.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 explicit        ok   median=5.8982 ms extra=264.00 MiB free_before=22311 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_math       ok   median=13.8772 ms extra=644.06 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_efficient  ok   median=0.3103 ms extra=8.00 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 1024 sdpa_flash      ok   median=0.2335 ms extra=8.25 MiB free_before=22313 MiB 
+fp16 B=4 H=16 N= 2048 v1              ok   median=69.8941 ms extra=2064.00 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 v2              ok   median=20.3638 ms extra=2064.00 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 v3              ok   median=16.4424 ms extra=16.00 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 explicit        ok   median=22.8475 ms extra=1040.00 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_math       ok   median=55.5566 ms extra=2448.13 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_efficient  ok   median=1.2549 ms extra=16.00 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 2048 sdpa_flash      ok   median=0.7823 ms extra=16.50 MiB free_before=22285 MiB 
+fp16 B=4 H=16 N= 4096 v1              ok   median=280.1582 ms extra=8224.00 MiB free_before=22237 MiB 
+fp16 B=4 H=16 N= 4096 v2              ok   median=82.6875 ms extra=8224.00 MiB free_before=22237 MiB 
+fp16 B=4 H=16 N= 4096 v3              ok   median=63.5136 ms extra=32.00 MiB free_before=22237 MiB 
+fp16 B=4 H=16 N= 4096 explicit        ok   median=93.0924 ms extra=4128.00 MiB free_before=22221 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_math       ok   median=226.3987 ms extra=9536.25 MiB free_before=22237 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_efficient  ok   median=4.8026 ms extra=32.00 MiB free_before=22237 MiB 
+fp16 B=4 H=16 N= 4096 sdpa_flash      ok   median=2.8529 ms extra=33.00 MiB free_before=22237 MiB 
+[W1206 03:31:51.209234954 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+[W1206 03:31:51.209648131 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:31:52.621609071 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+[W1206 03:31:52.622039048 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 v1              oom  median= ms extra= MiB free_before=22141 MiB memory
+[W1206 03:31:52.045598967 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+[W1206 03:31:52.045987820 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:31:53.467631078 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+[W1206 03:31:53.468071413 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 6036783104, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 5.62 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 v2              oom  median= ms extra= MiB free_before=22141 MiB memory
+fp16 B=4 H=16 N= 8192 v3              ok   median=254.8844 ms extra=64.00 MiB free_before=22141 MiB 
+fp16 B=4 H=16 N= 8192 explicit        ok   median=380.6853 ms extra=16448.00 MiB free_before=22077 MiB 
+[W1206 03:32:27.405842922 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 4960944128, total: 23690805248).
+[W1206 03:32:27.732322752 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5231476736, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 4.87 GiB is free. Including non-PyTorch memory, this process h
+[W1206 03:32:27.169799653 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 4960944128, total: 23690805248).
+[W1206 03:32:28.497363554 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 17179869184 bytes (free: 5231476736, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=22141 MiB: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 4.87 GiB is free. Including non-PyTorch memory, this process h
+fp16 B=4 H=16 N= 8192 sdpa_math       oom  median= ms extra= MiB free_before=22141 MiB memory
+fp16 B=4 H=16 N= 8192 sdpa_efficient  ok   median=19.5482 ms extra=64.00 MiB free_before=22141 MiB 
+fp16 B=4 H=16 N= 8192 sdpa_flash      ok   median=10.3101 ms extra=66.00 MiB free_before=22141 MiB 
+[W1206 03:32:30.488126181 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+[W1206 03:32:30.489152782 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.43 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:32:30.561927472 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+[W1206 03:32:30.562898761 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.43 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 v1              oom  median= ms extra= MiB free_before=21949 MiB memory
+[W1206 03:32:30.717719024 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+[W1206 03:32:30.718617807 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.43 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:32:30.797172821 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+[W1206 03:32:30.798164871 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 23015325696, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.43 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 v2              oom  median= ms extra= MiB free_before=21949 MiB memory
+fp16 B=4 H=16 N=16384 v3              ok   median=1003.6101 ms extra=128.00 MiB free_before=21949 MiB 
+[W1206 03:33:21.978221765 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 34359738368 bytes (free: 22746890240, total: 23690805248).
+[W1206 03:33:21.979184546 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 34359738368 bytes (free: 22746890240, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21693 MiB: CUDA out of memory. Tried to allocate 32.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.18 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:33:21.057519454 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 34359738368 bytes (free: 22746890240, total: 23690805248).
+[W1206 03:33:21.058428398 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 34359738368 bytes (free: 22746890240, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21693 MiB: CUDA out of memory. Tried to allocate 32.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 21.18 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 explicit        oom  median= ms extra= MiB free_before=21693 MiB memory
+[W1206 03:33:21.243357911 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20328873984, total: 23690805248).
+[W1206 03:33:22.266797619 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20599406592, total: 23690805248).
+    OOM at stage=memory attempt=1 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.18 GiB is free. Including non-PyTorch memory, this process 
+[W1206 03:33:22.371841675 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20328873984, total: 23690805248).
+[W1206 03:33:22.395799886 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 68719476736 bytes (free: 20599406592, total: 23690805248).
+    OOM at stage=memory attempt=2 free_before=21949 MiB: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 22.06 GiB of which 19.18 GiB is free. Including non-PyTorch memory, this process 
+fp16 B=4 H=16 N=16384 sdpa_math       oom  median= ms extra= MiB free_before=21949 MiB memory
+fp16 B=4 H=16 N=16384 sdpa_efficient  ok   median=68.4867 ms extra=128.00 MiB free_before=21949 MiB 
+fp16 B=4 H=16 N=16384 sdpa_flash      ok   median=39.1081 ms extra=132.00 MiB free_before=21949 MiB 

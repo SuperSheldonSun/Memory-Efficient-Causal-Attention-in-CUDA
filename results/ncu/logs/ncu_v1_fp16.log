@@ -1,0 +1,11 @@
+==PROF== Connected to process 80793 (/usr/bin/python3.10)
+==PROF== Profiling "attention_v1_scores_kernel": 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+....50%....100% - 39 passes
+==PROF== Profiling "attention_v1_softmax_kernel": 0%....50%....100% - 38 passes
+==PROF== Profiling "attention_v1_output_kernel": 0%....50%....100% - 39 passes
+profiled v1: output shape (4, 16, 4096, 64)
+==PROF== Disconnected from process 80793
+==PROF== Report: /home/sunyibo2027/cuda-attention-gcp/results/ncu/ncu_v1_fp16.ncu-rep

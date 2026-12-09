@@ -1,0 +1,236 @@
+=== kernel=attention_v1_naive dtype=fp32 ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v1_output_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_output_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 37 registers, used 0 barriers, 380 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v1_softmax_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_softmax_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem, 372 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v1_scores_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_scores_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 0 barriers, 384 bytes cmem[0]
+=== kernel=attention_v2_tiled dtype=fp32 ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v2_output_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_output_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12288 bytes smem, 380 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v2_softmax_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_softmax_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers, 372 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v2_scores_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_scores_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 16512 bytes smem, 384 bytes cmem[0]
+=== kernel=attention_v1_naive dtype=fp16 ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v1_output_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_output_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 37 registers, used 0 barriers, 380 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v1_softmax_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_softmax_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem, 372 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v1_scores_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v1_scores_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers, 384 bytes cmem[0]
+=== kernel=attention_v2_tiled dtype=fp16 ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v2_output_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_output_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 12288 bytes smem, 380 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v2_softmax_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_softmax_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers, 372 bytes cmem[0]
+ptxas info    : Compiling entry function 'attention_v2_scores_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v2_scores_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 16512 bytes smem, 384 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=8 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 58 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=8 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 51 registers, used 1 barriers, 10560 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=8 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=8 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 42 registers, used 1 barriers, 19072 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=16 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 65 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=16 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 74 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=16 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=16 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 24896 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=32 u_in_registers=false key_pad=0 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 33280 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=false reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp32 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=false ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=8 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 59 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=8 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 51 registers, used 1 barriers, 10560 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=8 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=8 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 43 registers, used 1 barriers, 19072 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=16 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 67 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=16 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 74 registers, used 1 barriers, 12608 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=16 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=16 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 21120 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=16 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 82 registers, used 1 barriers, 24896 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=16 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 99 registers, used 1 barriers, 16704 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=32 u_in_registers=true key_pad=1 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 1 barriers, 25216 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=32 u_in_registers=false key_pad=0 fast_path=true reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 33280 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=false reverse_schedule=true ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
+=== kernel=attention_v3_fused dtype=fp16 block_q=32 block_k=32 u_in_registers=false key_pad=1 fast_path=true reverse_schedule=false ===
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'attention_v3_fused_kernel' for 'sm_89'
+ptxas info    : Function properties for attention_v3_fused_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 98 registers, used 1 barriers, 33408 bytes smem, 392 bytes cmem[0]
